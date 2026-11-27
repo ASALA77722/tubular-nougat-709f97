@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tubular-nougat-709f97.netlify.app/sitemap.xml
