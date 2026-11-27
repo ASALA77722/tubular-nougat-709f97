@@ -15,6 +15,7 @@ Contrôle, sans réseau :
 Code de sortie 0 si aucune erreur, 1 sinon. Les avertissements ne bloquent pas.
 """
 import html
+import json
 import os
 import re
 import sys
@@ -142,6 +143,31 @@ if mentions:
     texte = html.unescape(mentions)
     if "À compléter" not in texte and "à compléter" not in texte:
         erreurs.append("mentions.html : l'avertissement « à compléter » a disparu")
+
+# --- sélection produits ------------------------------------------------------
+accueil = lire("index.html") or ""
+cartes = re.findall(r'<article class="offer-card"', accueil)
+if len(cartes) < 10:
+    erreurs.append(f"accueil : seulement {len(cartes)} produits dans la sélection")
+for lien_ikea in re.findall(r'href="(https://www\.ikea\.com/fr/fr/[^"]+)"', accueil):
+    if not (lien_ikea.startswith("https://www.ikea.com/fr/fr/p/")
+            or lien_ikea.startswith("https://www.ikea.com/fr/fr/search/?q=")):
+        erreurs.append(f"lien IKEA de forme inattendue : {lien_ikea}")
+if 'data-affiliate="true"' in accueil:
+    avertissements.append("un lien est marqué affilié sans programme actif : à vérifier")
+
+# --- données structurées ----------------------------------------------------
+for nom in ["index.html"] + [f"articles/{g}" for g in GUIDES_ATTENDUS]:
+    contenu = lire(nom)
+    if not contenu:
+        continue
+    for bloc in re.findall(r'<script type="application/ld\+json">(.*?)</script>', contenu, re.S):
+        try:
+            json.loads(bloc)
+        except Exception:
+            erreurs.append(f"{nom} : données structurées JSON invalides")
+    if nom != "index.html" and 'application/ld+json' not in contenu:
+        avertissements.append(f"{nom} : pas de données structurées")
 
 # --- secrets ----------------------------------------------------------------
 # Recherche d'affectations réelles, pas de simples mots : « token » ou « secret »

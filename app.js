@@ -6,10 +6,19 @@ document.addEventListener('DOMContentLoaded',()=>{
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  function update(scroll=false){const words=norm(search.value.trim()).split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/s$/,''):w);let ng=0,np=0;
  function match(card){const text=norm((card.dataset.search||'')+' '+card.textContent);return words.every(w=>text.includes(w))}
- guides.forEach(c=>{c.hidden=!match(c);if(!c.hidden)ng++});products.forEach(c=>{c.hidden=!match(c);if(!c.hidden)np++});
+ guides.forEach(c=>{c.hidden=!match(c);if(!c.hidden)ng++});
+ products.forEach(c=>{const bon=c.dataset.cat===undefined||catActive==='tout'||c.dataset.cat===catActive;c.hidden=!(bon&&match(c));if(!c.hidden)np++});
  if(empty)empty.hidden=ng!==0;status.textContent=ng+' guide'+(ng>1?'s':'')+' et '+np+' produit'+(np>1?'s':'')+' trouvé'+(ng+np>1?'s':'')+'.'+(np?' Les produits sont dans « La sélection ».':'');
  if(scroll){document.querySelector(ng?'#guides':np?'#selection':'#guides').scrollIntoView({behavior:'smooth'});}
  }
+ // filtres par catégorie de produits
+ let catActive='tout';
+ const pastilles=[...document.querySelectorAll('.cat-filter')];
+ pastilles.forEach(b=>b.addEventListener('click',()=>{
+   catActive=b.dataset.cat;
+   pastilles.forEach(x=>x.classList.toggle('is-active',x===b));
+   update();
+ }));
  search.addEventListener('input',()=>update());document.querySelector('#main-search').addEventListener('submit',e=>{e.preventDefault();update(true)});
  document.querySelectorAll('[data-query]').forEach(b=>b.addEventListener('click',()=>{search.value=b.dataset.query;update(true)}));
  document.querySelector('#reset-search')?.addEventListener('click',()=>{search.value='';update();search.focus()});
