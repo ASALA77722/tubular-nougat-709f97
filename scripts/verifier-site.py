@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Vérifications locales du site « Les Beaux Repères ».
+
+Usage : python3 scripts/verifier-site.py [dossier_racine]
+
+Contrôle, sans réseau :
+  - présence des 11 fichiers de base + exactement 10 guides dans articles/ ;
+  - liens et ancres internes (href/src relatifs et #ancre) ;
+  - métadonnées essentielles (title, description, lang="fr") ;
+  - cohérence du sitemap.xml avec les fichiers réels ;
+  - absence des anciennes images IKEA en base64 dans index.html ;
+  - présence de l'avertissement « à compléter » dans mentions.html ;
+  - aucune trace de secret (clé, token, mot de passe) dans les fichiers web.
+
+Code de sortie 0 si aucune erreur, 1 sinon. Les avertissements ne bloquent pas.
+"""
+import html
+import os
+import re
+import sys
+from urllib.parse import unquote
+
+RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+SITE = "https://tubular-nougat-709f97.netlify.app/"
+FICHIERS_REQUIS = [
+    "index.html", "styles.css", "app.js", "mentions.html", "a-propos.html",
+    "contact.html", "404.html", "favicon.svg", "robots.txt", "sitemap.xml",
+    "_headers",
+]
+GUIDES_ATTENDUS = [
+    "meilleurs-tapis-salon-hiver.html", "tapis-epais-tenir-chaud.html",
+    "meilleurs-plaids-canape.html", "rechauffer-salon-sans-chauffage.html",
+    "tapis-lavable-avis.html", "deco-cocooning-pas-cher.html",
+    "rideaux-thermiques-choisir.html", "eclairage-salon-chaleureux.html",
+    "tapis-animaux-choisir.html", "mesurer-tapis-salon.html",
+]
+PAGES = ["index.html", "contact.html", "a-propos.html", "mentions.html", "404.html"]
+
+erreurs, avertissements = [], []
+
+
+def lire(chemin_relatif):
+    chemin = os.path.join(RACINE, chemin_relatif)
+    if not os.path.exists(chemin):
+        return None
+    with open(chemin, encoding="utf-8") as flux:
+        return flux.read()
+
+
+# --- inventaire -------------------------------------------------------------
+pages = []
+for dossier, sous_dossiers, fichiers in os.walk(RACINE):
+    sous_dossiers[:] = [d for d in sous_dossiers if d not in (".git", "scripts", "node_modules")]
+    for nom in fichiers:
+        if nom.endswith(".html"):
+            pages.append(os.path.join(dossier, nom))
+
+ids = {}
+for page in pages:
+    with open(page, encoding="utf-8") as flux:
+        ids[page] = set(re.findall(r'\bid="([^"]+)"', flux.read()))
+
+
+def relatif(chemin):
+    return os.path.relpath(chemin, RACINE)
+
+
+# --- liens et ancres --------------------------------------------------------
+for page in pages:
+    with open(page, encoding="utf-8") as flux:
+        contenu = flux.read()
+    for trouve in re.finditer(r'(?:href|src)="([^"]+)"', contenu):
+        lien = html.unescape(trouve.group(1))
+        if re.match(r"^(https?:|mailto:|tel:|data:|javascript:)", lien):
+            continue
+        if lien.startswith("#"):
+            if len(lien) > 1 and unquote(lien[1:]) not in ids[page]:
+                erreurs.append(f"{relatif(page)} : ancre interne introuvable {lien}")
+            continue
+        chemin_lien, _, fragment = lien.partition("#")
+        if not chemin_lien:
+            continue
+        chemin_lien = unquote(chemin_lien.split("?")[0])
+        # Un chemin absolu (/styles.css) est relatif à la racine publiée par Netlify.
+        base = RACINE if chemin_lien.startswith("/") else os.path.dirname(page)
+        cible = os.path.normpath(os.path.join(base, chemin_lien.lstrip("/")))
+        if not os.path.exists(cible):
+            erreurs.append(f"{relatif(page)} : cible absente -> {lien}")
+        elif fragment and cible in ids and unquote(fragment) not in ids[cible]:
+            erreurs.append(f"{relatif(page)} : ancre absente dans {relatif(cible)} -> #{fragment}")
+
+# --- fichiers attendus ------------------------------------------------------
+for nom in FICHIERS_REQUIS:
+    if not os.path.exists(os.path.join(RACINE, nom)):
+        erreurs.append(f"fichier requis manquant : {nom}")
+
+dossier_articles = os.path.join(RACINE, "articles")
+guides = sorted(os.listdir(dossier_articles)) if os.path.isdir(dossier_articles) else []
+for manquant in GUIDES_ATTENDUS:
+    if manquant not in guides:
+        erreurs.append(f"guide manquant : articles/{manquant}")
+for inattendu in guides:
+    if inattendu not in GUIDES_ATTENDUS:
+        avertissements.append(f"article inattendu dans articles/ : {inattendu}")
+
+# --- métadonnées ------------------------------------------------------------
+for nom in PAGES:
+    contenu = lire(nom)
+    if contenu is None:
+        continue
+    if "<title>" not in contenu:
+        erreurs.append(f"{nom} : balise <title> manquante")
+    if 'name="description"' not in contenu:
+        avertissements.append(f"{nom} : meta description absente")
+    if 'lang="fr"' not in contenu:
+        avertissements.append(f"{nom} : attribut lang=\"fr\" absent")
+
+# --- sitemap ----------------------------------------------------------------
+sitemap = lire("sitemap.xml")
+if sitemap:
+    for adresse in re.findall(r"<loc>([^<]+)</loc>", sitemap):
+        chemin = adresse.replace(SITE, "").split("?")[0]
+        if not chemin:
+            continue
+        cible = os.path.join(RACINE, chemin)
+        if not (os.path.exists(cible) or os.path.exists(cible + ".html")):
+            erreurs.append(f"sitemap.xml : adresse sans fichier correspondant -> {adresse}")
+
+# --- anciennes photos IKEA en base64 ---------------------------------------
+accueil = lire("index.html")
+if accueil:
+    if "data:image" in accueil:
+        erreurs.append("index.html contient encore des images base64 (anciennes photos IKEA)")
+    for nom in GUIDES_ATTENDUS:
+        contenu = lire(f"articles/{nom}")
+        if contenu and "data:image" in contenu:
+            erreurs.append(f"articles/{nom} contient encore des images base64")
+
+# --- avertissement des mentions incomplètes --------------------------------
+mentions = lire("mentions.html")
+if mentions:
+    texte = html.unescape(mentions)
+    if "À compléter" not in texte and "à compléter" not in texte:
+        erreurs.append("mentions.html : l'avertissement « à compléter » a disparu")
+
+# --- secrets ----------------------------------------------------------------
+# Recherche d'affectations réelles, pas de simples mots : « token » ou « secret »
+# peuvent apparaître dans un texte éditorial, une chaîne base64 peut ressembler à AKIA.
+motifs_secrets = re.compile(
+    r"(api[_-]?key\s*[:=]\s*['\"][A-Za-z0-9_\-]{12,}|"
+    r"secret\s*[:=]\s*['\"][A-Za-z0-9_\-]{12,}|"
+    r"password\s*[:=]\s*['\"][^'\"]{6,}|"
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----|"
+    r"gh[pousr]_[A-Za-z0-9]{30,}|"
+    r"AKIA[0-9A-Z]{16}(?![A-Za-z0-9+/=]))",
+    re.I,
+)
+for dossier, sous_dossiers, fichiers in os.walk(RACINE):
+    sous_dossiers[:] = [d for d in sous_dossiers if d not in (".git", "scripts", "node_modules")]
+    for nom in fichiers:
+        if nom.endswith((".html", ".js", ".css", ".xml", ".txt")):
+            chemin = os.path.join(dossier, nom)
+            with open(chemin, encoding="utf-8", errors="ignore") as flux:
+                if motifs_secrets.search(flux.read()):
+                    erreurs.append(f"{relatif(chemin)} : motif évoquant un secret détecté")
+
+# --- rapport ----------------------------------------------------------------
+print(f"Pages HTML analysées : {len(pages)} | Guides présents : {len(guides)}/10")
+print(f"ERREURS : {len(erreurs)}")
+for erreur in erreurs:
+    print("  ✗", erreur)
+print(f"AVERTISSEMENTS : {len(avertissements)}")
+for avertissement in avertissements:
+    print("  !", avertissement)
+sys.exit(0 if not erreurs else 1)
