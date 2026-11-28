@@ -189,6 +189,7 @@ for slug in sorted(SELECTIONS):
         erreurs.append(f"sélection {slug} : un prix est affiché (interdit hors API Amazon)")
 
 # --- page de recherches Amazon affiliées ------------------------------------
+asins_attendus = []
 recherches_amazon = lire("amazon.html")
 if not recherches_amazon:
     erreurs.append("page des recherches Amazon manquante : amazon.html")
@@ -212,21 +213,24 @@ else:
         erreurs.append("amazon.html : utiliser la catégorie « lumieres », jamais « luminaires »")
     if re.search(r'\d+[.,]\d{2}\s*€', re.sub(r'<[^>]+>', ' ', recherches_amazon)):
         erreurs.append("amazon.html : aucun prix Amazon ne doit être affiché")
+    if "80 %" not in recherches_amazon or "pas un inventaire exhaustif" not in recherches_amazon:
+        erreurs.append("amazon.html : ne pas présenter les recherches comme 80 % du catalogue Amazon")
 
     donnees_catalogue = lire("data/amazon-produits.json")
-    asins_attendus = []
     if not donnees_catalogue:
         erreurs.append("data/amazon-produits.json : catalogue de fiches Amazon manquant")
     else:
         try:
             catalogue = json.loads(donnees_catalogue)
             asins_attendus = [produit["asin"] for produit in catalogue["produits"]]
-            if catalogue.get("controle_le") != "2026-11-28":
-                erreurs.append("data/amazon-produits.json : les fiches doivent indiquer le contrôle du 2026-11-28")
+            if catalogue.get("controle_le") is not None:
+                erreurs.append("data/amazon-produits.json : retirer les dates de contrôle non revalidées")
+            if any("etat_au_controle" in produit for produit in catalogue["produits"]):
+                erreurs.append("data/amazon-produits.json : ne pas publier d'états de stock non actualisés")
             if len(asins_attendus) != 15:
-                erreurs.append(f"data/amazon-produits.json : 15 fiches contrôlées attendues, {len(asins_attendus)} trouvées")
+                erreurs.append(f"data/amazon-produits.json : 15 fiches directes attendues, {len(asins_attendus)} trouvées")
             if "B0C89WC5RZ" not in asins_attendus:
-                erreurs.append("data/amazon-produits.json : l'ASIN B0C89WC5RZ manque à la sélection contrôlée")
+                erreurs.append("data/amazon-produits.json : l'ASIN B0C89WC5RZ manque à la sélection")
         except (json.JSONDecodeError, KeyError, TypeError):
             erreurs.append("data/amazon-produits.json : catalogue JSON invalide")
 
@@ -257,8 +261,79 @@ else:
         if os.path.relpath(page, RACINE) != "amazon.html" and 'href="/amazon.html"' not in source:
             erreurs.append(f"{relatif(page)} : lien vers Recherches Amazon manquant dans le menu")
 
+# --- Amazon présent sur l'accueil et dans le comparateur ---------------------
+if asins_attendus:
+    accueil_source = lire("index.html") or ""
+    section_match = re.search(r"<!-- AMAZON-HOME:START -->(.*?)<!-- AMAZON-HOME:END -->", accueil_source, re.S)
+    if not section_match:
+        erreurs.append("index.html : section Amazon de l'accueil absente")
+    else:
+        liens_accueil = list(re.finditer(
+            r'<a\b[^>]*href="https://www\.amazon\.fr/dp/(?P<asin>[A-Z0-9]{10})\?tag=lesbeauxreper-21"[^>]*>',
+            section_match.group(1),
+        ))
+        if len(liens_accueil) != len(asins_attendus) or {lien.group("asin") for lien in liens_accueil} != set(asins_attendus):
+            erreurs.append("index.html : les fiches Amazon de l'accueil ne correspondent pas au catalogue")
+        for lien in liens_accueil:
+            if 'rel="sponsored nofollow noopener"' not in lien.group(0):
+                erreurs.append("index.html : un lien Amazon de l'accueil n'est pas signalé sponsored")
+                break
+        texte_accueil_amazon = re.sub(r"<[^>]+>", " ", section_match.group(1))
+        if re.search(r'\d+[.,]\d{2}\s*€', html.unescape(texte_accueil_amazon)):
+            erreurs.append("index.html : aucun prix Amazon ne doit être affiché dans la section d'accueil")
+
+    comparateur = lire("comparer.html") or ""
+    liens_comparateur = list(re.finditer(
+        r'<a\b[^>]*href="https://www\.amazon\.fr/dp/(?P<asin>[A-Z0-9]{10})\?tag=lesbeauxreper-21"[^>]*>',
+        comparateur,
+    ))
+    if len(liens_comparateur) != len(asins_attendus):
+        erreurs.append(
+            f"comparer.html : {len(asins_attendus)} fiches Amazon attendues, {len(liens_comparateur)} trouvées"
+        )
+    if {lien.group("asin") for lien in liens_comparateur} != set(asins_attendus):
+        erreurs.append("comparer.html : les fiches Amazon ne correspondent pas au catalogue")
+    cartes_amazon = re.findall(
+        r'<article\b(?=[^>]*\bdata-shop="Amazon")[^>]*>.*?</article>', comparateur, re.S
+    )
+    if len(cartes_amazon) != len(asins_attendus):
+        erreurs.append(f"comparer.html : 15 cartes Amazon attendues, {len(cartes_amazon)} trouvées")
+    for carte in cartes_amazon:
+        if "data-prix=" in carte or re.search(r'\d+[.,]\d{2}\s*€', re.sub(r"<[^>]+>", " ", carte)):
+            erreurs.append("comparer.html : aucun prix Amazon ne doit être affiché ou trié comme zéro")
+            break
+    for lien in liens_comparateur:
+        if 'rel="sponsored nofollow noopener"' not in lien.group(0):
+            erreurs.append("comparer.html : un lien Amazon n'est pas signalé sponsored")
+            break
+    if 'id="cmp-query"' not in comparateur or 'id="cmp-shop"' not in comparateur:
+        erreurs.append("comparer.html : recherche de fiches ou filtre par enseigne manquant")
+    if 'value="2">Top 2' not in comparateur:
+        erreurs.append("comparer.html : option Top 2 absente")
+    for nombre in ("1", "3", "5", "10", "20", "50", "100"):
+        if f'value="{nombre}">Top {nombre}' not in comparateur:
+            erreurs.append(f"comparer.html : option Top {nombre} absente")
+            break
+
 # --- sélection produits ------------------------------------------------------
 accueil = lire("index.html") or ""
+section_ikea = re.search(r'<section[^>]*id="selection"[^>]*>(.*?)</section>', accueil, re.S)
+section_amazon = re.search(r"<!-- AMAZON-HOME:START -->(.*?)<!-- AMAZON-HOME:END -->", accueil, re.S)
+if not section_ikea or not section_amazon:
+    erreurs.append("accueil : les sélections IKEA et Amazon doivent être des sections distinctes")
+else:
+    cartes_ikea = re.findall(r'<article class="offer-card"', section_ikea.group(1))
+    cartes_amazon_accueil = re.findall(r'<article class="offer-card amazon-home-card"', section_amazon.group(1))
+    if len(cartes_ikea) < 10 or len(cartes_amazon_accueil) < 10:
+        erreurs.append("accueil : sections IKEA et Amazon doivent avoir une présence comparable")
+    elif abs(len(cartes_ikea) - len(cartes_amazon_accueil)) > max(2, round(max(len(cartes_ikea), len(cartes_amazon_accueil)) * 0.2)):
+        erreurs.append("accueil : le nombre de cartes IKEA et Amazon est trop déséquilibré")
+    if 'class="offers-grid"' not in section_ikea.group(1) or 'class="offers-grid"' not in section_amazon.group(1):
+        erreurs.append("accueil : IKEA et Amazon doivent utiliser la même grille de produits")
+    if re.search(r'<img\b', section_amazon.group(1), re.I):
+        erreurs.append("index.html : ne pas copier d'images Amazon dans la sélection d'accueil")
+    if "prix non affiché" not in section_amazon.group(1).lower() or "pas des produits testés" not in section_amazon.group(1).lower():
+        erreurs.append("index.html : rappeler que les prix ne sont pas repris et que les produits ne sont pas testés")
 cartes = re.findall(r'<article class="offer-card"', accueil)
 if len(cartes) < 10:
     erreurs.append(f"accueil : seulement {len(cartes)} produits dans la sélection")
@@ -268,6 +343,19 @@ for lien_ikea in re.findall(r'href="(https://www\.ikea\.com/fr/fr/[^"]+)"', accu
         erreurs.append(f"lien IKEA de forme inattendue : {lien_ikea}")
 if 'data-affiliate="true"' in accueil:
     avertissements.append("un lien est marqué affilié sans programme actif : à vérifier")
+
+# Les relevés futurs du 28/11 ne sont ni publiés comme actuels ni remplacés par une fausse date.
+for chemin in ("index.html", "amazon.html", "comparer.html", "data/amazon-produits.json", "data/produits.json", "data/enseignes.json", "sitemap.xml"):
+    contenu = lire(chemin) or ""
+    if any(date_future in contenu for date_future in ("2026-11-28", "28 novembre 2026", "28/11/2026")):
+        erreurs.append(f"{chemin} : date du 28/11/2026 à retirer ou revalider avant publication")
+try:
+    catalogue_produits = json.loads(lire("data/produits.json") or "{}")
+    for produit in catalogue_produits.get("produits", []):
+        if produit.get("prix") is not None and not produit.get("releve"):
+            erreurs.append(f"data/produits.json : prix sans date de relevé ({produit.get('id', 'produit')})")
+except (json.JSONDecodeError, TypeError):
+    erreurs.append("data/produits.json : catalogue de produits invalide")
 
 # --- données structurées ----------------------------------------------------
 for nom in ["index.html"] + [f"articles/{g}" for g in GUIDES_ATTENDUS]:

@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  guides.forEach(c=>{c.hidden=!match(c);if(!c.hidden)ng++});
  products.forEach(c=>{const bon=c.dataset.cat===undefined||catActive==='tout'||c.dataset.cat===catActive;c.hidden=!(bon&&match(c));if(!c.hidden)np++});
  if(empty)empty.hidden=ng!==0;status.textContent=ng+' guide'+(ng>1?'s':'')+' et '+np+' produit'+(np>1?'s':'')+' trouvé'+(ng+np>1?'s':'')+'.'+(np?' Les produits sont dans « La sélection ».':'');
- if(scroll){document.querySelector(ng?'#guides':np?'#selection':'#guides').scrollIntoView({behavior:'smooth'});}
+ if(scroll){const firstGuide=guides.find(c=>!c.hidden),firstProduct=products.find(c=>!c.hidden),target=firstGuide||firstProduct||document.querySelector('#guides');target?.scrollIntoView({behavior:'smooth',block:'start'});}
  }
  // filtres par catégorie de produits
  let catActive='tout';

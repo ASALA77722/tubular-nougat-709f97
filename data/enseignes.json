@@ -1,11 +1,11 @@
 {
-  "mise_a_jour": "2026-11-28",
+  "mise_a_jour": "2026-11-27",
   "enseignes": {
     "ikea": {
       "nom": "IKEA",
       "affilie": false,
       "prix_publies": true,
-      "note": "Catégories vérifiées le 28/11/2026. Pour les plaids, rideaux et luminaires, la recherche IKEA est utilisée : elle accepte n'importe quel mot et ne peut pas renvoyer une page morte.",
+      "note": "Liens de catégories et de recherche enregistrés; vérifier les résultats et conditions actuels sur le site du marchand.",
       "categories": {
         "tapis": "https://www.ikea.com/fr/fr/cat/tapis-10653/",
         "plaids": "https://www.ikea.com/fr/fr/search/?q=plaid",
@@ -18,7 +18,7 @@
       "nom": "Amazon",
       "affilie": true,
       "prix_publies": false,
-      "note": "Lien affilié (identifiant lesbeauxreper-21). Aucun prix affiché : l'API officielle n'est pas accessible et le contrat interdit de reprendre les prix autrement.",
+      "note": "Lien affilié (identifiant lesbeauxreper-21). Aucun prix ni état de stock affiché; l’accès à l’API ou à un flux produit autorisé n’est pas configuré.",
       "categories": {},
       "repli_recherche": "https://www.amazon.fr/s?k={q}&tag=lesbeauxreper-21"
     },
@@ -26,7 +26,7 @@
       "nom": "Leroy Merlin",
       "affilie": false,
       "prix_publies": false,
-      "note": "Catégories vérifiées le 28/11/2026. La recherche libre du site n'a pas pu être validée : seuls des liens de catégorie sont utilisés.",
+      "note": "Liens de catégorie utilisés; la recherche libre n’est pas validée et aucun prix n’est repris.",
       "categories": {
         "tapis": "https://www.leroymerlin.fr/produits/decoration/tapis/",
         "plaids": "https://www.leroymerlin.fr/produits/decoration-eclairage/coussin-plaid-et-pouf/plaid/plaid-p.html"
@@ -37,7 +37,7 @@
       "nom": "Conforama",
       "affilie": false,
       "prix_publies": false,
-      "note": "Catégorie Tapis vérifiée le 28/11/2026. La recherche libre du site n'a pas pu être validée : seul le lien de catégorie est utilisé.",
+      "note": "Lien de catégorie utilisé; la recherche libre n’est pas validée et aucun prix n’est repris.",
       "categories": {
         "tapis": "https://www.conforama.fr/decoration-textile/tapis/c/0502"
       },
@@ -46,8 +46,8 @@
     "maisonsdumonde": {
       "nom": "Maisons du Monde",
       "affilie": false,
-      "prix_publies": true,
-      "note": "Prix relevés un par un sur les fiches produits le 28/11/2026. Certains articles sont vendus par des vendeurs partenaires. La recherche du site n'a pas pu être testée : les liens pointent vers la catégorie Tapis, vérifiée.",
+      "prix_publies": false,
+      "note": "Les fiches directes restent à vérifier. Aucun prix n’est affiché tant qu’un relevé daté et fiable n’est pas disponible; certains articles peuvent être vendus par des partenaires.",
       "categories": {
         "tapis": "https://www.maisonsdumonde.com/FR/fr/c/tapis-1559ac122904996dcae8be4c5de8fda6"
       },
@@ -57,7 +57,7 @@
       "nom": "H&M Home",
       "affilie": false,
       "prix_publies": false,
-      "note": "Recherche vérifiée le 28/11/2026 (100 résultats pour « plaid »). Aucun prix repris.",
+      "note": "Lien vers les couvertures; aucun prix n’est repris.",
       "categories": {
         "plaids": "https://www2.hm.com/fr_fr/maison/catalogue-par-produit/linge-de-lit/couvertures.html"
       },
@@ -67,7 +67,7 @@
       "nom": "La Redoute",
       "affilie": false,
       "prix_publies": false,
-      "note": "Catégories vérifiées le 28/11/2026. Aucun prix repris.",
+      "note": "Liens de catégories enregistrés; aucun prix n’est repris.",
       "categories": {
         "plaids": "https://www.laredoute.fr/pplp/100/84100/157864/cat-84146.aspx",
         "tapis": "https://www.laredoute.fr/pplp/100/75363/cat-75509.aspx"
@@ -78,7 +78,7 @@
       "nom": "Zara Home",
       "affilie": false,
       "prix_publies": false,
-      "note": "Aucune URL de recherche ou de catégorie n'a pu être vérifiée le 28/11/2026 : l'adresse testée renvoie une page d'erreur. Le lien direct est donc désactivé plutôt qu'inventé.",
+      "note": "Aucune URL de recherche ou de catégorie suffisamment fiable n’est configurée; le lien est désactivé plutôt que deviné.",
       "categories": {},
       "repli_recherche": null
     }
