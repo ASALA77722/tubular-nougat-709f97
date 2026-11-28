@@ -373,70 +373,6 @@ def ajouter_sitemap() -> bool:
     return True
 
 
-def generer_section_accueil() -> str:
-    """Construit une section Amazon avec des liens à vérifier sur la fiche marchande."""
-    catalogue = json.loads((ROOT / "data/amazon-produits.json").read_text(encoding="utf-8"))
-    if catalogue.get("controle_le") is not None:
-        raise ValueError("Ne pas afficher de date de contrôle Amazon non revalidée.")
-    categories = {slug: nom for slug, nom, _ in GROUPES}
-    cartes = []
-    for produit in catalogue["produits"]:
-        slug = produit["categorie"]
-        nom_categorie = categories[slug]
-        filtre = "lumières" if slug == "lumieres" else slug
-        asin = produit["asin"]
-        url = f"https://www.amazon.fr/dp/{asin}?tag={TAG_ATTENDU}"
-        recherche = " ".join((asin, produit["marque"], produit["titre"], produit["details"], "Amazon"))
-        cartes.append(
-            f'<article class="offer-card amazon-home-card" data-cat="{html.escape(filtre, quote=True)}" '
-            f'data-search="{html.escape(recherche, quote=True)}">'
-            '<div class="offer-photo amazon-home-visual" aria-label="Visuel typographique, pas une photo du produit">'
-            '<div class="product-reference">' + html.escape(produit["marque"]) + '</div>'
-            '<span>Amazon · fiche directe</span></div>'
-            '<div class="offer-body">'
-            f'<p class="card-category">{html.escape(nom_categorie.upper())} · FICHE DIRECTE</p>'
-            f'<h3>{html.escape(produit["titre"])}</h3>'
-            f'<p>{html.escape(produit["details"])}</p>'
-            f'<a class="button button-amazon" href="{html.escape(url, quote=True)}" '
-            'rel="sponsored nofollow noopener" target="_blank">Photos et fiche sur Amazon '
-            '<span aria-hidden="true">↗</span></a>'
-            '</div></article>'
-        )
-
-    return (
-        '<section class="shell offers-section amazon-home-section" id="selection-amazon">'
-        '<div class="section-top"><div><div class="eyebrow"><span class="eyebrow-line"></span> '
-        'SÉLECTION AMAZON</div><h2>Des fiches directes<br/><em>à comparer.</em></h2></div>'
-        f'<p>{len(cartes)} fiches directes. Ouvrez la fiche Amazon pour voir photos, prix et disponibilité.</p></div>'
-        '<div class="store-home-actions"><a class="button button-dark" href="/comparer.html?shop=Amazon">'
-        f'Comparer les {len(cartes)} fiches Amazon ↗</a><a class="text-link" href="/amazon.html">'
-        'Ouvrir les 300 recherches Amazon ↗</a></div>'
-        '<div class="cat-filter-bar" role="group" aria-label="Filtrer les fiches par catégorie">'
-        '<button class="cat-filter is-active" type="button" data-cat="tout">Tout</button>'
-        '<button class="cat-filter" type="button" data-cat="tapis">Tapis</button>'
-        '<button class="cat-filter" type="button" data-cat="plaids">Plaids</button>'
-        '<button class="cat-filter" type="button" data-cat="rideaux">Rideaux</button>'
-        '<button class="cat-filter" type="button" data-cat="lumières">Lumières</button></div>'
-        '<div class="offers-grid">' + "".join(cartes) + '</div>'
-        '<div class="offers-notice"><strong>Liens affiliés Amazon :</strong> une commission peut être versée '
-        'au site après un achat, sans changer le prix payé. Aucun prix n’est recopié ici; ouvrez la fiche Amazon pour voir photos et prix. '
-        'Ces références ne sont pas testées. <strong>Limites :</strong> sélection non exhaustive; '
-        'sans flux produit autorisé, nous ne pouvons garantir une couverture de 80 % du catalogue.</div></section>'
-    )
-
-
-def mettre_a_jour_accueil() -> None:
-    debut = "<!-- AMAZON-HOME:START -->"
-    fin = "<!-- AMAZON-HOME:END -->"
-    chemin = ROOT / "index.html"
-    texte = chemin.read_text(encoding="utf-8")
-    motif = re.compile(re.escape(debut) + r".*?" + re.escape(fin), re.S)
-    if not motif.search(texte):
-        raise SystemExit("index.html : marqueurs de la section Amazon introuvables.")
-    remplacement = debut + chr(10) + generer_section_accueil() + chr(10) + fin
-    chemin.write_text(motif.sub(lambda _: remplacement, texte, count=1), encoding="utf-8")
-
-
 def main() -> None:
     page = generer_page()
     liens = re.findall(r'<a href="https://www\.amazon\.fr/s\?k=[^"]*tag=lesbeauxreper-21', page)
@@ -454,7 +390,6 @@ def main() -> None:
     if any('rel="sponsored nofollow noopener"' not in lien for lien in liens_produits):
         raise SystemExit("Vérification interrompue : une fiche directe ne porte pas les attributs rel attendus.")
     (ROOT / "amazon.html").write_text(page, encoding="utf-8")
-    mettre_a_jour_accueil()
     menus = ajouter_navigation()
     sitemap_modifie = ajouter_sitemap()
     print(f"Page amazon.html générée avec {len(liens)} recherches et {len(liens_produits)} fiches affiliées.")
