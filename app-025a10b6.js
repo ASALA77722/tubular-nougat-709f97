@@ -1,10 +1,10 @@
 document.addEventListener('DOMContentLoaded', function () {
-  const menu = document.querySelector('.menu-toggle');
-  const mobileNav = document.getElementById('mobile-nav');
+  var menu = document.querySelector('.menu-toggle');
+  var mobileNav = document.getElementById('mobile-nav');
 
   if (menu && mobileNav) {
     menu.addEventListener('click', function () {
-      const isOpen = menu.getAttribute('aria-expanded') === 'true';
+      var isOpen = menu.getAttribute('aria-expanded') === 'true';
       menu.setAttribute('aria-expanded', String(!isOpen));
       menu.setAttribute('aria-label', isOpen ? 'Ouvrir le menu' : 'Fermer le menu');
       mobileNav.hidden = isOpen;
@@ -19,13 +19,15 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  const search = document.getElementById('guide-search');
-  if (!search) return;
+  var search = document.getElementById('guide-search');
+  var guideGrid = document.getElementById('guide-grid');
+  if (!search || !guideGrid) return;
 
-  const guides = Array.from(document.querySelectorAll('.guide-card'));
-  const form = document.getElementById('main-search');
-  const status = document.getElementById('results-status');
-  const emptyState = document.getElementById('empty-state');
+  var cards = Array.from(guideGrid.querySelectorAll('.guide-card'));
+  var status = document.getElementById('results-status');
+  var emptyState = document.getElementById('empty-state');
+  var filterButtons = Array.from(document.querySelectorAll('.guide-filter'));
+  var activeCategory = 'tout';
 
   function normalize(value) {
     return String(value || '')
@@ -34,89 +36,105 @@ document.addEventListener('DOMContentLoaded', function () {
       .replace(/[\u0300-\u036f]/g, '');
   }
 
-  function queryWords() {
+  function wordsFromQuery() {
     return normalize(search.value.trim())
       .split(/\s+/)
       .filter(Boolean)
       .map(function (word) { return word.length > 3 ? word.replace(/s$/, '') : word; });
   }
 
-  function update(scrollToGuides) {
-    const words = queryWords();
-    let visibleCount = 0;
-
-    guides.forEach(function (card) {
-      const text = normalize((card.dataset.search || '') + ' ' + card.textContent);
-      const matches = words.every(function (word) { return text.includes(word); });
-      card.hidden = !matches;
-      if (matches) visibleCount += 1;
-    });
-
-    if (emptyState) emptyState.hidden = visibleCount !== 0;
-    if (status) {
-      status.textContent = words.length
-        ? visibleCount + ' guide' + (visibleCount === 1 ? '' : 's') + ' trouvé' + (visibleCount === 1 ? '' : 's') + '.'
-        : visibleCount + ' guides à découvrir.';
-    }
-
-    if (scrollToGuides) {
-      document.getElementById('guides')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
-
   function updateAddress() {
     try {
-      const url = new URL(window.location.href);
-      const value = search.value.trim();
-      if (value) url.searchParams.set('q', value);
+      var url = new URL(window.location.href);
+      var query = search.value.trim();
+      if (query) url.searchParams.set('q', query);
       else url.searchParams.delete('q');
+      if (activeCategory !== 'tout') url.searchParams.set('cat', activeCategory);
+      else url.searchParams.delete('cat');
       window.history.replaceState(null, '', url.pathname + url.search + url.hash);
     } catch (error) {
-      // Search still works if the browser does not support URL history updates.
+      // The guide filter remains usable if URL history is unavailable.
     }
   }
 
-  const initialQuery = new URLSearchParams(window.location.search).get('q');
+  function update(scrollToResults) {
+    var words = wordsFromQuery();
+    var visible = 0;
+
+    cards.forEach(function (card) {
+      var category = card.getAttribute('data-category') || '';
+      var text = normalize((card.getAttribute('data-search') || '') + ' ' + card.textContent);
+      var categoryMatches = activeCategory === 'tout' || category === activeCategory;
+      var queryMatches = words.every(function (word) { return text.indexOf(word) !== -1; });
+      card.hidden = !(categoryMatches && queryMatches);
+      if (!card.hidden) visible += 1;
+    });
+
+    if (emptyState) emptyState.hidden = visible !== 0;
+    if (status) {
+      status.textContent = words.length || activeCategory !== 'tout'
+        ? visible + ' guide' + (visible === 1 ? '' : 's') + ' affiché' + (visible === 1 ? '' : 's') + '.'
+        : visible + ' guides à découvrir.';
+    }
+
+    if (scrollToResults) {
+      guideGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function setCategory(category, scroll) {
+    activeCategory = category || 'tout';
+    filterButtons.forEach(function (button) {
+      var selected = button.getAttribute('data-filter') === activeCategory;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    update(false);
+    updateAddress();
+    if (scroll) guideGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var initialQuery = params.get('q');
+  var initialCategory = params.get('cat');
   if (initialQuery) search.value = initialQuery;
+  if (initialCategory && filterButtons.some(function (button) { return button.getAttribute('data-filter') === initialCategory; })) {
+    activeCategory = initialCategory;
+  }
 
   search.addEventListener('input', function () {
     update(false);
     updateAddress();
   });
 
-  if (form) {
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      update(true);
-      updateAddress();
-    });
-  }
-
-  document.querySelectorAll('[data-query]').forEach(function (button) {
+  filterButtons.forEach(function (button) {
     button.addEventListener('click', function () {
-      search.value = button.dataset.query || '';
-      update(true);
-      updateAddress();
+      setCategory(button.getAttribute('data-filter'), true);
     });
   });
 
-  const resetSearch = document.getElementById('reset-search');
-  if (resetSearch) {
-    resetSearch.addEventListener('click', function () {
+  var reset = document.getElementById('reset-search');
+  if (reset) {
+    reset.addEventListener('click', function () {
       search.value = '';
+      setCategory('tout', false);
       update(false);
-      updateAddress();
       search.focus();
     });
   }
 
   document.addEventListener('keydown', function (event) {
-    const tag = document.activeElement && document.activeElement.tagName;
+    var tag = document.activeElement && document.activeElement.tagName;
     if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
       event.preventDefault();
       search.focus();
     }
   });
 
+  filterButtons.forEach(function (button) {
+    var selected = button.getAttribute('data-filter') === activeCategory;
+    button.classList.toggle('is-active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
   update(false);
 });

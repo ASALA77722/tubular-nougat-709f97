@@ -207,18 +207,20 @@ def page(cartes, blocs_top, shops, enseignes_cartes):
     nav = (
         '<a class="skip" href="#main">Aller au contenu</a>'
         '<header class="site-header"><div class="shell header-inner">'
-        '<a class="brand" href="/index.html"><span aria-hidden="true" class="brand-mark">⌂</span>'
+        '<a class="brand" href="/index.html"><span aria-hidden="true" class="brand-mark">BR</span>'
         '<span>LES BEAUX<span class="brand-second">REPÈRES</span></span></a>'
         '<nav aria-label="Navigation principale" class="desktop-nav">'
-        '<a href="/index.html#guides">Les guides</a>'
+        '<a href="/guides.html">Guides</a><a href="/top-5.html">Top 5</a>'
         '<a href="/comparer.html" aria-current="page">Comparer</a>'
-        '<a href="/amazon.html">Amazon</a>'
-        '</nav><a class="header-cta" href="/index.html">Retour à l’accueil ↗</a>'
+        '<a href="/amazon.html">Amazon</a><a href="/aide.html">Centre d’aide</a>'
+        '</nav><a class="header-cta" href="/comparer.html">Comparer les offres <span aria-hidden="true">↗</span></a>'
         '<button aria-controls="mobile-nav" aria-expanded="false" aria-label="Ouvrir le menu" '
         'class="menu-toggle" type="button"><span></span><span></span></button></div>'
         '<nav aria-label="Navigation mobile" class="mobile-nav" hidden id="mobile-nav">'
-        '<a href="/index.html#guides">Les guides</a><a href="/comparer.html">Comparer</a>'
-        '<a href="/amazon.html">Amazon</a></nav></header>'
+        '<a href="/guides.html">Tous les guides</a><a href="/top-5.html">Top 5</a>'
+        '<a href="/comparer.html">Comparateur multi-enseignes</a><a href="/amazon.html">Recherches Amazon</a>'
+        '<a href="/aide.html">Centre d’aide gratuit</a><a href="/a-propos.html">À propos et méthode</a>'
+        '<a href="/contact.html">Contact</a></nav></header>'
     )
 
     options_cat = "".join(f'<option value="{c}">{l}</option>' for c, l, _ in CATEGORIES)
