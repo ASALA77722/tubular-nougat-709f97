@@ -62,9 +62,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var visible = 0;
 
     cards.forEach(function (card) {
-      var category = card.getAttribute('data-category') || '';
+      var categories = (card.getAttribute('data-category') || '').split(/\s+/).filter(Boolean);
       var text = normalize((card.getAttribute('data-search') || '') + ' ' + card.textContent);
-      var categoryMatches = activeCategory === 'tout' || category === activeCategory;
+      var categoryMatches = activeCategory === 'tout' || categories.indexOf(activeCategory) !== -1;
       var queryMatches = words.every(function (word) { return text.indexOf(word) !== -1; });
       card.hidden = !(categoryMatches && queryMatches);
       if (!card.hidden) visible += 1;

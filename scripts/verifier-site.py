@@ -337,6 +337,18 @@ if set(liens_guides) != attendus_liens_guides:
     erreurs.append("guides.html : les 10 liens ne correspondent pas aux articles attendus")
 if 'id="guide-search"' not in guides_page or 'data-filter="tout"' not in guides_page:
     erreurs.append("guides.html : recherche ou filtres de catégories manquants")
+categories_attendues = {
+    "tapis", "plaids", "rideaux", "lumieres", "deco", "confort",
+    "hiver", "entretien", "animaux", "dimensions", "budget",
+}
+categories_filtres = set(re.findall(r'data-filter="([^"]+)"', guides_page))
+if categories_attendues - categories_filtres:
+    erreurs.append("guides.html : certains filtres thématiques attendus sont absents")
+categories_cartes = set()
+for valeur in re.findall(r'data-category="([^"]+)"', guides_page):
+    categories_cartes.update(valeur.split())
+if categories_attendues - categories_cartes:
+    erreurs.append("guides.html : une catégorie ne mène à aucun guide associé")
 
 top_page = lire("top-5.html") or ""
 nb_top = len(re.findall(r'<a class="hub-card\b', top_page))
