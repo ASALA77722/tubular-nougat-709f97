@@ -111,6 +111,17 @@ ton compte ; tes commissions restent liées à ton identifiant.
 ⚠️ Une fausse adresse bloque le versement des commissions et peut faire
 suspendre le compte. Et ne me l'envoie jamais : je n'en ai pas besoin.
 
+**« État / Province / Région »** → en France, ce champ ne correspond à rien
+d'obligatoire. Laisse-le vide s'il est accepté vide.
+
+S'il est refusé, mets la région administrative (et non le département) :
+`Nouvelle-Aquitaine` pour la Gironde. « Gironde » est un département, pas une
+région : ce n'est pas faux, mais ce n'est pas le bon niveau.
+
+⚠️ Si ce champ se présente comme une liste déroulante ne contenant que des
+États américains ou des provinces canadiennes, ce n'est pas ce champ qu'il
+faut remplir : vérifie que le pays du compte est bien **France**.
+
 **Téléphone** → un numéro où tu peux recevoir un code de vérification.
 
 **Site web** → `https://tubular-nougat-709f97.netlify.app` (sans `/index.html`).
