@@ -95,6 +95,14 @@ inventée.
 bâtiment, résidence, appartement, étage, « chez … ». Laisse vide s'il n'y a
 rien à ajouter. Ne recopie pas la rue.
 
+**Comment retrouver son adresse exacte en 30 secondes ?** Ne devinez pas :
+ouvrez un document officiel qui l'affiche déjà — avis d'impôt, facture
+d'électricité, bail, attestation d'assurance habitation. La commune y est
+écrite en toutes lettres. C'est cette orthographe qu'il faut recopier.
+
+⚠️ Un même code postal peut couvrir plusieurs communes. Le code seul ne
+prouve donc rien : c'est la ligne « ville » du document officiel qui tranche.
+
 **Pourquoi une adresse réelle ?** Amazon s'en sert pour la fiscalité et les
 paiements (obligation légale), pas pour t'envoyer de la publicité. **Elle
 n'apparaît jamais sur le site public.** Si tu déménages, tu la modifies dans
