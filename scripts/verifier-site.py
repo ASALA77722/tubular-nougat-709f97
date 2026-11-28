@@ -9,7 +9,8 @@ Contrôle, sans réseau :
   - métadonnées essentielles (title, description, lang="fr") ;
   - cohérence du sitemap.xml avec les fichiers réels ;
   - absence des anciennes images IKEA en base64 dans index.html ;
-  - présence de l'avertissement « à compléter » dans mentions.html ;
+  - mentions.html complète : éditeur, hébergeur, contact, confidentialité,
+    droits RGPD, et absence de l'ancien avertissement « à compléter » ;
   - aucune trace de secret (clé, token, mot de passe) dans les fichiers web.
 
 Code de sortie 0 si aucune erreur, 1 sinon. Les avertissements ne bloquent pas.
@@ -141,8 +142,24 @@ if accueil:
 mentions = lire("mentions.html")
 if mentions:
     texte = html.unescape(mentions)
-    if "À compléter" not in texte and "à compléter" not in texte:
-        erreurs.append("mentions.html : l'avertissement « à compléter » a disparu")
+    # la page doit être complète : l'avertissement de chantier ne doit plus figurer
+    if "À compléter avant publication" in texte or "cette page est une base éditoriale" in texte:
+        erreurs.append("mentions.html : l'avertissement « à compléter » est toujours présent")
+    obligatoires = {
+        "éditeur identifié": "Éditeur du site",
+        "hébergeur nommé": "Netlify, Inc.",
+        "adresse de contact": "lesbeauxreperes@gmail.com",
+        "confidentialité": "Confidentialité",
+        "droits RGPD": "RGPD",
+        "date de mise à jour": "Dernière mise à jour",
+    }
+    for libelle, chaine in obligatoires.items():
+        if chaine not in texte:
+            erreurs.append(f"mentions.html : information manquante ({libelle})")
+    # aucune donnée personnelle inventée ne doit apparaître
+    for interdit in ("SIREN", "SIRET", "TVA intracommunautaire"):
+        if re.search(interdit + r"\s*[:]?\s*\d{5,}", texte):
+            erreurs.append(f"mentions.html : identifiant {interdit} inventé")
 
 # --- sélection produits ------------------------------------------------------
 accueil = lire("index.html") or ""
