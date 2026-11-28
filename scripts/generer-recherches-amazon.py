@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import quote_plus
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = "https://tubular-nougat-709f97.netlify.app/"
+SITE = "https://asala77722.github.io/tubular-nougat-709f97/"
 TAG_ATTENDU = "lesbeauxreper-21"
 DATE_SITEMAP = "2026-11-27"
 
@@ -193,7 +193,7 @@ def generer_selection_produits() -> tuple[str, int]:
                 '<p class="amazon-product-details">' + html.escape(produit["details"]) + '</p>'
                 '<a class="amazon-product-link" href="' + html.escape(url, quote=True) + '" '
                 'rel="sponsored nofollow noopener" target="_blank">'
-                'Voir la fiche — Partenaire Amazon ↗</a></article></li>'
+                'Voir les photos et la fiche — Partenaire Amazon ↗</a></article></li>'
             )
         groupes_html.append(
             f'<section class="amazon-product-group" aria-labelledby="selection-{slug}">'
@@ -205,9 +205,8 @@ def generer_selection_produits() -> tuple[str, int]:
     selection = (
         '<section class="amazon-selection" id="selection" aria-labelledby="titre-selection">'
         f'<h2 id="titre-selection">Fiches produits à consulter <small>{len(produits)} fiches</small></h2>'
-        '<p>Voici des liens directs vers des références à vérifier sur Amazon.fr. Titres, caractéristiques, '
-        'variantes, vendeurs et disponibilités peuvent évoluer : consulte la fiche avant de commander. '
-        'Cette sélection n’est ni exhaustive, ni un classement, ni un test par Les Beaux Repères.</p>'
+        '<p>Liens vers des références à vérifier sur Amazon. Titres, variantes et disponibilités peuvent changer. '
+        'Ce n’est ni un classement, ni un test, ni une sélection exhaustive.</p>'
         '<div class="amazon-product-groups">' + "".join(groupes_html) + '</div></section>'
     )
     return selection, len(produits)
@@ -279,9 +278,9 @@ def generer_page() -> str:
 <nav class="mobile-nav" aria-label="Navigation mobile" id="mobile-nav" hidden><a href="/index.html#guides">Les guides</a><a href="/comparer.html">Comparer</a><a href="/amazon.html" aria-current="page">Amazon</a></nav></header>
 <main class="shell legal-main" id="main"><div class="eyebrow"><span class="eyebrow-line"></span> RECHERCHES PARTENAIRES</div>
 <h1>300 recherches Amazon pour la maison</h1>
-<p>Choisis une fiche directe ou un thème puis ouvre les liens sur Amazon. Les recherches renvoient des résultats, pas des produits testés ni des recommandations précises. Les références et leurs caractéristiques ne sont pas actualisées en direct : vérifie toujours le vendeur, le prix, les dimensions et la disponibilité avant d’acheter.</p>
+<p>Choisis une fiche ou un thème. Consulte Amazon pour les photos, le prix et la disponibilité; vérifie le vendeur et les dimensions. Aucune référence n’a été testée.</p>
 <p><strong>Liens affiliés Amazon :</strong> les recherches et fiches ci-dessous portent l’identifiant partenaire du site. Si tu achètes après avoir cliqué, une commission peut être versée au site, sans changer le prix que tu paies. Aucun prix Amazon n’est recopié ici.</p>
-<p><strong>Portée du catalogue :</strong> cette page propose 300 pistes de recherche et {nombre_produits} fiches directes, pas un inventaire exhaustif. Avec le seul identifiant Partenaire Amazon, sans accès à une API ou à un flux produit autorisé, nous ne pouvons pas recenser ni maintenir une couverture vérifiable de 80 % de tous les produits Amazon.</p>
+<p><strong>Catalogue partiel :</strong> 300 recherches et {nombre_produits} fiches, pas un inventaire exhaustif. Sans flux produit autorisé, nous ne pouvons garantir une couverture de 80 % du catalogue Amazon.</p>
 <nav aria-label="Accès rapide Amazon"><p><a href="#selection">Fiches produits ({nombre_produits})</a> · <a href="#tapis">Tapis (75 recherches)</a> · <a href="#plaids">Plaids (75 recherches)</a> · <a href="#rideaux">Rideaux (75 recherches)</a> · <a href="#lumieres">Lumières (75 recherches)</a></p></nav>
 <div class="simple-search"><label for="amazon-filter">Filtrer les 300 recherches</label><div class="simple-search-row"><input id="amazon-filter" type="search" autocomplete="off" placeholder="Ex. beige, lavable, 160x230"></div><p id="amazon-status" role="status">300 recherches réparties en 12 rubriques. Ouvre une rubrique pour afficher ses liens.</p></div>
 <div class="article-content">{selection_html}{''.join(sections)}
@@ -399,9 +398,8 @@ def generer_section_accueil() -> str:
             f'<h3>{html.escape(produit["titre"])}</h3>'
             f'<p>{html.escape(produit["details"])}</p>'
             f'<a class="button button-amazon" href="{html.escape(url, quote=True)}" '
-            'rel="sponsored nofollow noopener" target="_blank">Voir sur Amazon '
+            'rel="sponsored nofollow noopener" target="_blank">Photos et fiche sur Amazon '
             '<span aria-hidden="true">↗</span></a>'
-            '<small>Prix non affiché · vérifier la fiche Amazon</small>'
             '</div></article>'
         )
 
@@ -409,18 +407,21 @@ def generer_section_accueil() -> str:
         '<section class="shell offers-section amazon-home-section" id="selection-amazon">'
         '<div class="section-top"><div><div class="eyebrow"><span class="eyebrow-line"></span> '
         'SÉLECTION AMAZON</div><h2>Des fiches directes<br/><em>à comparer.</em></h2></div>'
-        f'<p>{len(cartes)} fiches directes réparties entre tapis, plaids, rideaux et éclairage. '
-        'Les photos, vendeurs, variantes, prix et disponibilités sont à vérifier sur la fiche marchande.</p></div>'
-        '<div class="amazon-home-actions"><a class="button button-dark" href="/comparer.html">'
-        'Comparer Amazon, IKEA et les autres ↗</a><a class="text-link" href="/amazon.html">'
-        'Parcourir les 300 recherches Amazon ↗</a></div>'
+        f'<p>{len(cartes)} fiches directes. Ouvrez la fiche Amazon pour voir photos, prix et disponibilité.</p></div>'
+        '<div class="store-home-actions"><a class="button button-dark" href="/comparer.html?shop=Amazon">'
+        f'Comparer les {len(cartes)} fiches Amazon ↗</a><a class="text-link" href="/amazon.html">'
+        'Ouvrir les 300 recherches Amazon ↗</a></div>'
+        '<div class="cat-filter-bar" role="group" aria-label="Filtrer les fiches par catégorie">'
+        '<button class="cat-filter is-active" type="button" data-cat="tout">Tout</button>'
+        '<button class="cat-filter" type="button" data-cat="tapis">Tapis</button>'
+        '<button class="cat-filter" type="button" data-cat="plaids">Plaids</button>'
+        '<button class="cat-filter" type="button" data-cat="rideaux">Rideaux</button>'
+        '<button class="cat-filter" type="button" data-cat="lumières">Lumières</button></div>'
         '<div class="offers-grid">' + "".join(cartes) + '</div>'
         '<div class="offers-notice"><strong>Liens affiliés Amazon :</strong> une commission peut être versée '
-        'au site après un achat, sans changer le prix payé. Aucun prix Amazon n’est recopié et ces fiches '
-        'ne sont pas des produits testés. Les cartes restent textuelles : aucune photo Amazon n’est copiée '
-        'sur le site. <strong>Limites :</strong> cette sélection n’est pas exhaustive. Avec le seul '
-        'identifiant Partenaire Amazon et sans accès à une API ou à un flux produit autorisé, une couverture '
-        'vérifiable de 80 % du catalogue Amazon ne peut pas être garantie.</div></section>'
+        'au site après un achat, sans changer le prix payé. Aucun prix n’est recopié ici; ouvrez la fiche Amazon pour voir photos et prix. '
+        'Ces références ne sont pas testées. <strong>Limites :</strong> sélection non exhaustive; '
+        'sans flux produit autorisé, nous ne pouvons garantir une couverture de 80 % du catalogue.</div></section>'
     )
 
 

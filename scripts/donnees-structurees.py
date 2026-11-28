@@ -24,7 +24,7 @@ import re
 import sys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = 'https://tubular-nougat-709f97.netlify.app/'
+SITE = 'https://asala77722.github.io/tubular-nougat-709f97/'
 MARQUEUR = '<!-- donnees-structurees -->'
 DATE_PUBLICATION = '2026-11-27'
 DATE_REVISION = '2026-11-27'
