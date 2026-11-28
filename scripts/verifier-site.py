@@ -101,8 +101,10 @@ guides = sorted(os.listdir(dossier_articles)) if os.path.isdir(dossier_articles)
 for manquant in GUIDES_ATTENDUS:
     if manquant not in guides:
         erreurs.append(f"guide manquant : articles/{manquant}")
+SELECTIONS = {'top-tapis-salon.html', 'top-plaids-canape.html',
+              'top-rideaux-occultants.html', 'top-lampes-salon.html'}
 for inattendu in guides:
-    if inattendu not in GUIDES_ATTENDUS:
+    if inattendu not in GUIDES_ATTENDUS and inattendu not in SELECTIONS:
         avertissements.append(f"article inattendu dans articles/ : {inattendu}")
 
 # --- métadonnées ------------------------------------------------------------
@@ -160,6 +162,23 @@ if mentions:
     for interdit in ("SIREN", "SIRET", "TVA intracommunautaire"):
         if re.search(interdit + r"\s*[:]?\s*\d{5,}", texte):
             erreurs.append(f"mentions.html : identifiant {interdit} inventé")
+
+# --- pages de sélection Amazon ------------------------------------------------
+for slug in sorted(SELECTIONS):
+    slug = slug[:-5]  # nom de fichier -> identifiant de page
+    contenu = lire(f"articles/{slug}.html")
+    if not contenu:
+        erreurs.append(f"sélection : articles/{slug}.html manquant")
+        continue
+    liens = re.findall(r'href="(https://www\.amazon\.fr/[^"]*tag=lesbeauxreper-21[^"]*)"', contenu)
+    if len(liens) < 3:
+        erreurs.append(f"sélection {slug} : seulement {len(liens)} lien(s) Amazon")
+    for l in liens:
+        if 'rel="sponsored nofollow noopener"' not in contenu:
+            erreurs.append(f"sélection {slug} : attribution rel=sponsored absente")
+            break
+    if re.search(r'\d+[.,]\d{2}\s*€', re.sub(r'<[^>]+>', ' ', contenu)):
+        erreurs.append(f"sélection {slug} : un prix est affiché (interdit hors API Amazon)")
 
 # --- sélection produits ------------------------------------------------------
 accueil = lire("index.html") or ""

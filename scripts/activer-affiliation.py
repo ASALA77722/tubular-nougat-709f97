@@ -68,8 +68,12 @@ def verifier_tag(tag):
 REQUETES = {
     'index.html': 'tapis salon',
     'a-propos.html': 'tapis salon',
-    'contact.html': 'tapis salon',
 }
+
+# Pages sans contenu marchand : elles reçoivent la mention légale, jamais un
+# lien commercial. Un lien d'achat sur une page de contact ou de mentions
+# légales serait déplacé et nuirait à l'examen du site par Amazon.
+SANS_LIEN = {'contact.html', 'mentions.html', '404.html'}
 
 
 def requete_depuis_page(chemin, contenu, defaut='tapis salon'):
@@ -110,7 +114,7 @@ def transformer(chemin, tag, simulation=True):
         )
 
     # 2. lien de recherche Amazon dans la section marchande, s'il n'existe pas déjà
-    if 'amazon.fr/s?k=' not in contenu:
+    if 'amazon.fr/s?k=' not in contenu and os.path.basename(chemin) not in SANS_LIEN:
         requete = requete_depuis_page(chemin, contenu)
         bloc = lien_amazon(tag, requete)
         if '<section id="liens-boutiques">' in contenu:
