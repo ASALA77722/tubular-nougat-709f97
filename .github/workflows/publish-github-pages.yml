@@ -3,7 +3,7 @@ name: Publier le site sur GitHub Pages
 on:
   push:
     branches:
-      - "arena/7b5d7725-tubular-nougat-709f97"
+      - main
   workflow_dispatch:
 
 permissions:
