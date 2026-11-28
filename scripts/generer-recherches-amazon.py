@@ -12,7 +12,7 @@ from urllib.parse import quote_plus
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://tubular-nougat-709f97.netlify.app/"
 TAG_ATTENDU = "lesbeauxreper-21"
-DATE_SITEMAP = "2026-11-27"
+DATE_SITEMAP = "2026-11-28"
 MOIS_FR = {
     1: "janvier", 2: "février", 3: "mars", 4: "avril", 5: "mai", 6: "juin",
     7: "juillet", 8: "août", 9: "septembre", 10: "octobre", 11: "novembre", 12: "décembre",
