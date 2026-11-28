@@ -4,7 +4,8 @@
 Usage : python3 scripts/verifier-site.py [dossier_racine]
 
 Contrôle, sans réseau :
-  - présence des 11 fichiers de base + exactement 10 guides dans articles/ ;
+  - présence des fichiers de base et des pages de navigation ;
+  - accueil compact avec 3 repères, bibliothèque de 10 guides et 4 pages Top 5 ;
   - liens et ancres internes (href/src relatifs et #ancre) ;
   - métadonnées essentielles (title, description, lang="fr") ;
   - cohérence du sitemap.xml avec les fichiers réels ;
@@ -25,9 +26,9 @@ from urllib.parse import unquote
 RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 SITE = "https://asala77722.github.io/tubular-nougat-709f97/"
 FICHIERS_REQUIS = [
-    "index.html", "mentions.html", "a-propos.html",
-    "contact.html", "404.html", "favicon.svg", "robots.txt", "sitemap.xml",
-    "_headers",
+    "index.html", "guides.html", "top-5.html", "aide.html", "assistant-local.js",
+    "mentions.html", "a-propos.html", "contact.html", "404.html",
+    "favicon.svg", "robots.txt", "sitemap.xml", "_headers",
 ]
 GUIDES_ATTENDUS = [
     "meilleurs-tapis-salon-hiver.html", "tapis-epais-tenir-chaud.html",
@@ -36,7 +37,10 @@ GUIDES_ATTENDUS = [
     "rideaux-thermiques-choisir.html", "eclairage-salon-chaleureux.html",
     "tapis-animaux-choisir.html", "mesurer-tapis-salon.html",
 ]
-PAGES = ["index.html", "contact.html", "a-propos.html", "mentions.html", "404.html"]
+PAGES = [
+    "index.html", "guides.html", "top-5.html", "aide.html",
+    "contact.html", "a-propos.html", "mentions.html", "404.html",
+]
 
 erreurs, avertissements = [], []
 
@@ -302,22 +306,48 @@ if asins_attendus:
             erreurs.append(f"comparer.html : option Top {nombre} absente")
             break
 
-# --- accueil allégé : guides et rubriques, sans blocs de sélection -------------
+# --- accueil compact, bibliothèque, Top 5 et centre d’aide --------------------
 accueil = lire("index.html") or ""
 if any(rep in accueil for rep in (
     'id="top-5"', 'id="selection"', 'id="selection-amazon"',
     "AMAZON-HOME:START", 'class="selection-card"', 'class="offer-card'
 )):
     erreurs.append("index.html : un bloc de sélection produit est encore présent")
-nb_guides_accueil = len(re.findall(r'<a class="guide-card\b', accueil))
-if nb_guides_accueil != 10:
-    erreurs.append(f"index.html : 10 guides attendus, {nb_guides_accueil} trouvés")
-if 'href="/comparer.html"' not in accueil:
-    erreurs.append("index.html : le lien vers le comparateur est manquant")
-if 'href="/amazon.html"' not in accueil:
-    erreurs.append("index.html : le lien vers les recherches Amazon est manquant")
+nb_cartes_accueil = len(re.findall(r'<article class="feature-card\b', accueil))
+if nb_cartes_accueil != 3:
+    erreurs.append(f"index.html : 3 guides mis en avant attendus, {nb_cartes_accueil} trouvés")
+for identifiant in ("guides", "inspiration", "approche"):
+    if f'id="{identifiant}"' not in accueil:
+        erreurs.append(f"index.html : ancre de navigation #{identifiant} manquante")
+for destination, libelle in (("/guides.html", "bibliothèque"), ("/comparer.html", "comparateur"),
+                              ("/amazon.html", "recherches Amazon"), ("/aide.html", "centre d’aide")):
+    if f'href="{destination}"' not in accueil:
+        erreurs.append(f"index.html : le lien vers {libelle} est manquant")
 if 'data-affiliate="true"' in accueil:
     avertissements.append("un lien est marqué affilié sans programme actif : à vérifier")
+
+guides_page = lire("guides.html") or ""
+liens_guides = re.findall(r'<a class="guide-card\b[^>]*href="([^"]+)"', guides_page)
+if len(liens_guides) != 10:
+    erreurs.append(f"guides.html : 10 guides attendus, {len(liens_guides)} trouvés")
+if len(set(liens_guides)) != 10:
+    erreurs.append("guides.html : les destinations de guides doivent être uniques")
+attendus_liens_guides = {"/articles/" + nom for nom in GUIDES_ATTENDUS}
+if set(liens_guides) != attendus_liens_guides:
+    erreurs.append("guides.html : les 10 liens ne correspondent pas aux articles attendus")
+if 'id="guide-search"' not in guides_page or 'data-filter="tout"' not in guides_page:
+    erreurs.append("guides.html : recherche ou filtres de catégories manquants")
+
+top_page = lire("top-5.html") or ""
+nb_top = len(re.findall(r'<a class="hub-card\b', top_page))
+if nb_top != 4:
+    erreurs.append(f"top-5.html : 4 sélections thématiques attendues, {nb_top} trouvées")
+
+aide_page = lire("aide.html") or ""
+for chaine in ('id="assistant-form"', 'id="assistant-log"', 'assistant-local.js',
+               "n’utilise pas de modèle d’IA générative"):
+    if chaine not in aide_page:
+        erreurs.append(f"aide.html : fonction ou transparence manquante ({chaine})")
 
 # Les relevés futurs du 28/11 ne sont ni publiés comme actuels ni remplacés par une fausse date.
 for chemin in ("index.html", "amazon.html", "comparer.html", "data/amazon-produits.json", "data/produits.json", "data/enseignes.json", "sitemap.xml"):
@@ -333,7 +363,7 @@ except (json.JSONDecodeError, TypeError):
     erreurs.append("data/produits.json : catalogue de produits invalide")
 
 # --- données structurées ----------------------------------------------------
-for nom in ["index.html"] + [f"articles/{g}" for g in GUIDES_ATTENDUS]:
+for nom in ["index.html", "guides.html", "top-5.html"] + [f"articles/{g}" for g in GUIDES_ATTENDUS]:
     contenu = lire(nom)
     if not contenu:
         continue
@@ -367,7 +397,9 @@ for dossier, sous_dossiers, fichiers in os.walk(RACINE):
                     erreurs.append(f"{relatif(chemin)} : motif évoquant un secret détecté")
 
 # --- rapport ----------------------------------------------------------------
-print(f"Pages HTML analysées : {len(pages)} | Guides présents : {len(guides)}/10")
+nb_guides = sum(nom in guides for nom in GUIDES_ATTENDUS)
+nb_selections = sum(nom in guides for nom in SELECTIONS)
+print(f"Pages HTML analysées : {len(pages)} | Guides éditoriaux : {nb_guides}/10 | Sélections Top 5 : {nb_selections}/4")
 print(f"ERREURS : {len(erreurs)}")
 for erreur in erreurs:
     print("  ✗", erreur)
