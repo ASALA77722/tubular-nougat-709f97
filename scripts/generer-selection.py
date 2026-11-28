@@ -25,52 +25,52 @@ PRODUITS = [
     ("Tapis", [
         ("TIPHEDE", "Tapis tissé à plat", "155 × 220 cm · noir/naturel", "17,99 €",
          "https://www.ikea.com/fr/fr/p/tiphede-tapis-tisse-a-plat-noir-naturel-20470047/",
-         "100 % coton, lavable à 40 °C selon la notice. Le plus grand format de la série.", "sable"),
+         "100 % coton; lavable à 40 °C selon la notice.", "sable"),
         ("TIPHEDE", "Tapis tissé à plat", "120 × 180 cm · naturel/noir", "9,99 €",
          "https://www.ikea.com/fr/fr/p/tiphede-tapis-tisse-a-plat-naturel-noir-40456757/",
-         "Même tissage à plat, format plus petit : pratique pour une entrée ou un coin lecture.", "naturel"),
+         "Format compact, adapté à une entrée ou un coin lecture.", "naturel"),
         ("ÄRENDE", "Tapis poils hauts", "120 × 180 cm · blanc cassé", "39,99 €",
          "https://www.ikea.com/fr/fr/p/aerende-tapis-poils-hauts-blanc-casse-10605075/",
-         "Texture épaisse et douce. Existe aussi en 80 × 80 cm (14,99 €) et en gris ou orange.", "lin"),
+         "Poils hauts et texture douce; autres formats et coloris disponibles.", "lin"),
         ("STOPP FILT", "Sous-couche antidérapante", "123 × 185 cm", "6,99 €",
          "https://www.ikea.com/fr/fr/p/stopp-filt-thibaude-tapis-avec-anti-derapant-90550210/",
-         "À placer sous le tapis. Peut être découpée pour adapter son format.", "gris"),
+         "À placer sous le tapis; découpable aux dimensions voulues.", "gris"),
     ]),
     ("Plaids", [
         ("VITMOSSA", "Plaid polaire recyclé", "120 × 160 cm · gris", "1,99 €",
          "https://www.ikea.com/fr/fr/p/vitmossa-plaid-gris-90304889/",
-         "Le plaid le plus accessible du catalogue : format d’appoint pour un canapé.", "gris"),
+         "Polaire recyclée, format d’appoint.", "gris"),
         ("DAGGKÅPOR", "Plaid polaire", "130 × 170 cm · beige clair", "4,99 €",
          "https://www.ikea.com/fr/fr/p/daggkapor-plaid-beige-clair-20624592/",
-         "Format plus couvrant, existe en plusieurs coloris. Prix exclusif magasin selon la fiche IKEA : à confirmer en ligne.", "beige"),
+         "Plus couvrant; prix magasin à confirmer en ligne.", "beige"),
         ("ROSTLÖNN", "Plaid", "130 × 170 cm · anthracite", "9,99 €",
          "https://www.ikea.com/fr/fr/p/rostloenn-plaid-anthracite-40630422/",
-         "Coloris anthracite, rose clair ou brun jaune selon la variante choisie.", "anthracite"),
+         "Plusieurs coloris selon la variante.", "anthracite"),
         ("KLIPPOXEL", "Plaid à franges", "130 × 170 cm · orange/rose", "19,99 €",
          "https://www.ikea.com/fr/fr/p/klippoxel-plaid-orange-rose-vif-00591795/",
-         "Polyester recyclé, extrémités à franges. Coloris vifs, plus décoratif que discret.", "terracotta"),
+         "Polyester recyclé, franges et coloris orange/rose.", "terracotta"),
     ]),
     ("Rideaux", [
         ("BENGTA", "Rideau occultant, 1 pièce", "210 × 250 cm · beige", "11,99 €",
          "https://www.ikea.com/fr/fr/p/bengta-rideau-occultant-1-piece-beige-ruflette-20602137/",
-         "Occultant, polyester recyclé. La fiche indique un tissu filtrant la lumière : ce n’est pas un rideau isolant certifié.", "beige"),
+         "Occultant, mais sans performance isolante certifiée annoncée.", "beige"),
         ("SILVERLÖNN", "Voilage, 2 pièces", "145 × 250 cm · blanc", "19,99 €",
          "https://www.ikea.com/fr/fr/p/silverloenn-voilage-2-pieces-blanc-ruflette-60491038/",
-         "Voilage 100 % coton, passe-tringle. Laisse passer la lumière : à associer à un rideau occultant.", "blanc"),
+         "Voilage coton, passe-tringle; laisse passer la lumière.", "blanc"),
         ("GINSTMOTT", "Rideaux, 2 pièces", "145 × 250 cm · beige", "24,99 €",
          "https://www.ikea.com/fr/fr/p/ginstmott-rideaux-2-pieces-beige-ruflette-80597171/",
-         "Tissu filtrant, polyester recyclé résistant à la décoloration selon la fiche.", "beige"),
+         "Polyester recyclé, résistant à la décoloration selon IKEA.", "beige"),
     ]),
     ("Lumières", [
         ("RÖDFLIK", "Lampadaire liseuse", "gris vert", "29,99 €",
          "https://www.ikea.com/fr/fr/p/roedflik-lampadaire-liseuse-gris-vert-90563571/",
-         "Bras orientable : éclaire la page sans éblouir le reste de la pièce. Ampoule vendue séparément.", "vert"),
+         "Bras orientable; ampoule vendue séparément.", "vert"),
         ("KABBLEKA", "Baguette LED USB", "3 m · intensité réglable", "9,99 €",
          "https://www.ikea.com/fr/fr/p/kabbleka-baguette-lum-led-av-connect-usb-intensite-lumineuse-reglable-70594601/",
-         "Éclairage indirect à coller. À placer hors de portée des enfants et loin des textiles.", "blanc"),
+         "Éclairage indirect réglable; éloigner des textiles.", "blanc"),
         ("GLADOM", "Table/plateau", "45 × 53 cm · noir", "14,99 €",
          "https://www.ikea.com/fr/fr/p/gladom-table-plateau-noir-50411990/",
-         "Plateau amovible : sert de support de lampe ou de table d’appoint près du canapé.", "noir"),
+         "Plateau amovible, pratique en table d’appoint.", "noir"),
     ]),
 ]
 
@@ -93,13 +93,13 @@ def carte(nom, type_produit, dimensions, prix, url, note, couleur):
         '<strong class="offer-price">' + html.escape(prix) + '</strong>'
         '<p>' + html.escape(note) + '</p>'
         '<a class="button button-dark" href="' + url + '" rel="noopener noreferrer" target="_blank">'
-        'Voir chez IKEA <span aria-hidden="true">↗</span></a>'
-        '<small>Ouvre le site du vendeur · lien non affilié</small>'
+        'Voir les photos sur IKEA <span aria-hidden="true">↗</span></a>'
         '</div></article>'
     )
 
 
 def construire():
+    total = sum(len(produits) for _, produits in PRODUITS)
     onglets = ['<button class="cat-filter is-active" type="button" data-cat="tout">Tout</button>']
     blocs = []
     for categorie, produits in PRODUITS:
@@ -112,19 +112,18 @@ def construire():
 
     return (
         '<div class="section-top"><div><div class="eyebrow"><span class="eyebrow-line"></span> '
-        'DES PRODUITS CONCRETS</div><h2>Repérés pour<br/><em>votre intérieur.</em></h2></div>'
-        '<p>Des références réelles et des liens directs vers les boutiques. Aucun faux avis, '
-        'aucune remise inventée.</p></div>'
-        '<div class="cat-filter-bar" role="group" aria-label="Filtrer les produits par catégorie">'
+        'SÉLECTION IKEA</div><h2>Des produits utiles<br/><em>pour la maison.</em></h2></div>'
+        f'<p>{total} fiches IKEA, classées par catégorie. Prix relevés le {DATE_RELEVE}; vérifiez la fiche avant achat.</p></div>'
+        '<div class="store-home-actions"><a class="button button-dark" href="/comparer.html?shop=IKEA">'
+        f'Comparer les {total} fiches IKEA ↗</a><a class="text-link" href="/comparer.html#cmp-shops">'
+        'Voir les autres boutiques ↗</a></div>'
+        '<div class="cat-filter-bar" role="group" aria-label="Filtrer IKEA et Amazon par catégorie">'
         + ''.join(onglets) + '</div>'
         '<div class="offers-grid">' + ''.join(blocs) + '</div>'
-        '<div class="offers-notice"><strong>Prix relevés le ' + DATE_RELEVE + '.</strong> '
-        'Hors éventuels frais de livraison. Prix, disponibilité et livraison à votre adresse '
-        'à confirmer chez IKEA. Sélection éditoriale non sponsorisée : nous ne sommes pas '
-        'partenaires d’IKEA et ces liens ne génèrent aucune commission. Les produits n’ont pas '
-        'été testés par nos soins. <strong>Visuels :</strong> les encarts affichent le nom du '
-        'produit sur un fond de couleur neutre, et non une photographie du produit vendu ; '
-        'référence, dimensions et prix sont à vérifier sur la fiche du vendeur.</div>'
+        '<div class="offers-notice"><strong>Avant achat :</strong> les prix relevés le ' + DATE_RELEVE + ' '
+        'peuvent changer; vérifiez le prix, les frais et la disponibilité chez IKEA. Les cartes '
+        'n’intègrent pas les photos marchandes : le bouton ouvre la fiche IKEA et ses images officielles. '
+        'Ces produits ne sont pas testés par nos soins et les liens IKEA ne sont pas affiliés.</div>'
     )
 
 

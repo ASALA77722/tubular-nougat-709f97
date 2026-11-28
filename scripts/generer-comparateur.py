@@ -79,9 +79,10 @@ def fiche(p):
     enseigne = str(p["enseigne"])
     rel = "sponsored nofollow noopener" if p.get("affilie") else "noopener noreferrer"
     lien = p.get("url")
+    destination = f"sur {enseigne}" if p.get("affilie") else f"chez {enseigne}"
     action = (
         f'<a class="cmp-link" href="{html.escape(str(lien), quote=True)}" rel="{rel}" target="_blank">'
-        f'Voir chez {html.escape(enseigne)} ↗</a>'
+        f'Photos et offre {html.escape(destination)} ↗</a>'
         if lien else '<span class="cmp-off">Lien non disponible</span>'
     )
     recherche = " ".join(str(p.get(c, "")) for c in ("asin", "nom", "type", "caracteristiques"))
@@ -185,21 +186,21 @@ def page(cartes, blocs_top, shops, enseignes_cartes):
         '<link href="/styles-ec1b9fee.css" rel="stylesheet">'
         '<script defer src="/app-025a10b6.js"></script>'
         '<script defer src="/comparateur.js"></script>'
-        '<link href="https://tubular-nougat-709f97.netlify.app/comparer.html" rel="canonical">'
+        '<link href="https://asala77722.github.io/tubular-nougat-709f97/comparer.html" rel="canonical">'
         '<link href="/favicon.svg" rel="icon" type="image/svg+xml">'
         '<meta content="Comparer les produits — Les Beaux Repères" property="og:title">'
         '<meta content="Filtres par catégorie et enseigne, Top N et comparaison côte à côte." property="og:description">'
-        '<meta content="https://tubular-nougat-709f97.netlify.app/comparer.html" property="og:url">'
+        '<meta content="https://asala77722.github.io/tubular-nougat-709f97/comparer.html" property="og:url">'
         '<meta content="website" property="og:type">'
         '<meta content="Les Beaux Repères" property="og:site_name">'
         '<meta content="fr_FR" property="og:locale">'
         '<script type="application/ld+json">'
         '{"@context":"https://schema.org","@type":"CollectionPage",'
         '"name":"Comparer les produits — Les Beaux Repères",'
-        '"url":"https://tubular-nougat-709f97.netlify.app/comparer.html",'
+        '"url":"https://asala77722.github.io/tubular-nougat-709f97/comparer.html",'
         '"inLanguage":"fr-FR",'
         '"description":"Comparateur de tapis, plaids, rideaux et luminaires : critères, prix relevés avec leur date et liens vers les enseignes.",'
-        '"isPartOf":{"@type":"WebSite","name":"Les Beaux Repères","url":"https://tubular-nougat-709f97.netlify.app/"}}'
+        '"isPartOf":{"@type":"WebSite","name":"Les Beaux Repères","url":"https://asala77722.github.io/tubular-nougat-709f97/"}}'
         '</script></head><body>'
     )
 
@@ -225,7 +226,7 @@ def page(cartes, blocs_top, shops, enseignes_cartes):
     corps = f'''<main class="shell" id="main">
 <div class="eyebrow"><span class="eyebrow-line"></span> COMPARER</div>
 <h1>Comparer avant d’acheter</h1>
-<p class="cmp-intro">Recherchez par marque, nom ou ASIN, filtrez par catégorie, puis choisissez combien de fiches afficher. Cochez deux références pour une comparaison côte à côte. <strong>Les prix Amazon ne sont pas affichés</strong>; les autres prix affichés portent leur date de relevé. Ce comparateur aide à examiner les informations disponibles, pas à présenter les produits comme testés.</p>
+<p class="cmp-intro">Cherchez une référence, filtrez par catégorie ou enseigne, puis cochez deux fiches à comparer. <strong>Les prix Amazon ne sont pas affichés</strong>; les autres portent une date. Produits non testés.</p>
 
 <section class="cmp-controls" aria-label="Filtres du comparateur">
   <div class="cmp-row">
@@ -255,14 +256,14 @@ def page(cartes, blocs_top, shops, enseignes_cartes):
 </section>
 
 <h2>Références par catégorie</h2>
-<p>La liste ci-dessous comprend toutes les fiches de chaque catégorie. Dans le comparateur, utilisez « Top N » pour limiter les cartes affichées; les prix inconnus sont laissés vides, jamais estimés.</p>
+<p>Toutes les fiches par catégorie. « Top N » limite l’affichage; les prix inconnus restent vides.</p>
 <div class="cmp-tops">{chr(10).join(blocs_top)}</div>
 
-<h2>Chercher chez d’autres enseignes</h2>
-<p>Mêmes mots-clés, plusieurs boutiques. Les prix varient : vérifiez toujours sur la fiche du vendeur. Un prix n’est affiché que lorsqu’il dispose d’un relevé daté; les prix Amazon et ceux des autres références à revalider restent vides.</p>
+<h2 id="cmp-shops">Chercher chez d’autres enseignes</h2>
+<p>Comparez les mêmes catégories. Vérifiez le prix final sur le site du vendeur; les prix non vérifiés restent vides.</p>
 <div class="cmp-shops">{chr(10).join(shops)}</div>
 
-<p class="cmp-note"><strong>Les prix IKEA affichés ont été relevés le 27 novembre 2026.</strong> Ils peuvent changer; vérifiez le prix final chez le vendeur. Aucun prix Amazon n’est recopié et les prix des autres références restent vides tant qu’ils ne sont pas revalidés. Les produits ne sont pas testés par nos soins. Les liens Amazon sont affiliés : une commission peut être versée au site, sans changer le prix payé. <strong>Portée Amazon :</strong> les fiches présentées ne sont pas exhaustives; avec le seul identifiant Partenaire, sans accès à une API ou à un flux produit autorisé, une couverture vérifiable de 80 % du catalogue ne peut pas être garantie.</p>
+<p class="cmp-note"><strong>Prix IKEA relevés le 27 novembre 2026 :</strong> ils peuvent changer, vérifiez le prix final. Aucun prix Amazon n’est recopié; les données non vérifiées restent vides. Produits non testés. Amazon : liens affiliés, commission possible sans surcoût. La sélection n’est pas exhaustive; sans flux autorisé, une couverture de 80 % ne peut être garantie.</p>
 <p><a class="back-link" href="/index.html">← Retour à l’accueil</a></p>
 </main>'''
 

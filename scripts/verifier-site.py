@@ -23,7 +23,7 @@ import sys
 from urllib.parse import unquote
 
 RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
-SITE = "https://tubular-nougat-709f97.netlify.app/"
+SITE = "https://asala77722.github.io/tubular-nougat-709f97/"
 FICHIERS_REQUIS = [
     "index.html", "mentions.html", "a-propos.html",
     "contact.html", "404.html", "favicon.svg", "robots.txt", "sitemap.xml",
@@ -83,7 +83,7 @@ for page in pages:
         if not chemin_lien:
             continue
         chemin_lien = unquote(chemin_lien.split("?")[0])
-        # Un chemin absolu (/styles.css) est relatif à la racine publiée par Netlify.
+        # Un chemin absolu (/styles.css) est relatif à la racine du site source.
         base = RACINE if chemin_lien.startswith("/") else os.path.dirname(page)
         cible = os.path.normpath(os.path.join(base, chemin_lien.lstrip("/")))
         if not os.path.exists(cible):
@@ -157,7 +157,7 @@ if mentions:
         erreurs.append("mentions.html : l'avertissement « à compléter » est toujours présent")
     obligatoires = {
         "éditeur identifié": "Éditeur du site",
-        "hébergeur nommé": "Netlify, Inc.",
+        "hébergeur nommé": "GitHub Pages",
         "adresse de contact": "lesbeauxreperes@gmail.com",
         "confidentialité": "Confidentialité",
         "droits RGPD": "RGPD",
@@ -332,7 +332,11 @@ else:
         erreurs.append("accueil : IKEA et Amazon doivent utiliser la même grille de produits")
     if re.search(r'<img\b', section_amazon.group(1), re.I):
         erreurs.append("index.html : ne pas copier d'images Amazon dans la sélection d'accueil")
-    if "prix non affiché" not in section_amazon.group(1).lower() or "pas des produits testés" not in section_amazon.group(1).lower():
+    texte_amazon_accueil = section_amazon.group(1).lower()
+    mention_non_teste = any(mention in texte_amazon_accueil for mention in (
+        "pas des produits testés", "ne sont pas testés", "ne sont pas testées", "produits non testés"
+    ))
+    if "aucun prix n’est recopié" not in texte_amazon_accueil or not mention_non_teste:
         erreurs.append("index.html : rappeler que les prix ne sont pas repris et que les produits ne sont pas testés")
 cartes = re.findall(r'<article class="offer-card"', accueil)
 if len(cartes) < 10:
