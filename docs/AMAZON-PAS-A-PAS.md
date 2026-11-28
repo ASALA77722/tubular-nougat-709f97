@@ -128,6 +128,36 @@ faut remplir : vérifie que le pays du compte est bien **France**.
 
 **Devise / marché** → France, euros. L'identifiant obtenu doit finir en `-21`.
 
+## Étape 2 bis — Le formulaire de candidature (dernier écran)
+
+**ID Partenaire** → `lesbeauxreperes-21`
+Vérifie l'orthographe avant de valider : c'est cet identifiant qui figurera
+dans tous les liens, et il est difficile à corriger ensuite.
+
+**Type de contenu** → cocher **« Site de contenu/niche »**.
+Ne pas cocher « Comparateur de prix » : le site ne compare pas de prix, il
+publie des guides. Une déclaration inexacte peut coûter l'approbation.
+
+**Description du contenu** → (à copier tel quel)
+
+```
+Les Beaux Repères est un site éditorial français consacré au confort de la
+maison. Il publie dix guides pratiques pour choisir un tapis, un plaid, des
+rideaux ou un éclairage adaptés à son salon : matières, dimensions, entretien,
+erreurs à éviter. Les visiteurs lisent les guides, comparent les critères et
+peuvent ouvrir les fiches de produits d'une sélection courte et datée. Le site
+s'adresse aux particuliers qui aménagent leur intérieur avec un budget
+maîtrisé. Produits mis en avant : tapis, textile de maison, rideaux, éclairage,
+petit mobilier. Aucun produit n'est testé par nos soins ; aucune note ni avis
+n'est publié.
+```
+
+**« Comment avez-vous entendu parler de nous ? »** → répondre la vérité ;
+personne ne peut le savoir à ta place.
+
+**Conditions générales** → cocher. Deux règles y figurent et engagent :
+3 ventes en 180 jours, et obligation de signaler chaque lien affilié.
+
 ## Étape 3 — Règles à respecter sur le site (déjà prêtes, je m'en occupe)
 
 Dès que tu m'envoies ton identifiant, la commande
