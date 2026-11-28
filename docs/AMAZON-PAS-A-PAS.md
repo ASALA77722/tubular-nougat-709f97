@@ -79,6 +79,36 @@ Ne les envoie jamais à personne d'autre, y compris moi.
 
 ---
 
+## Aide au remplissage du formulaire
+
+**« Adresse ligne 1 »** → ton adresse postale réelle, celle où tu reçois
+ton courrier et ton relevé bancaire. Format : numéro puis nom de rue.
+
+```
+12 rue des Lilas
+```
+
+Rien d'autre. Pas le nom du site, pas une boîte postale, pas une adresse
+inventée.
+
+**« Adresse ligne 2 » (facultative)** → uniquement le complément :
+bâtiment, résidence, appartement, étage, « chez … ». Laisse vide s'il n'y a
+rien à ajouter. Ne recopie pas la rue.
+
+**Pourquoi une adresse réelle ?** Amazon s'en sert pour la fiscalité et les
+paiements (obligation légale), pas pour t'envoyer de la publicité. **Elle
+n'apparaît jamais sur le site public.** Si tu déménages, tu la modifies dans
+ton compte ; tes commissions restent liées à ton identifiant.
+
+⚠️ Une fausse adresse bloque le versement des commissions et peut faire
+suspendre le compte. Et ne me l'envoie jamais : je n'en ai pas besoin.
+
+**Téléphone** → un numéro où tu peux recevoir un code de vérification.
+
+**Site web** → `https://tubular-nougat-709f97.netlify.app` (sans `/index.html`).
+
+**Devise / marché** → France, euros. L'identifiant obtenu doit finir en `-21`.
+
 ## Étape 3 — Règles à respecter sur le site (déjà prêtes, je m'en occupe)
 
 Dès que tu m'envoies ton identifiant, la commande
