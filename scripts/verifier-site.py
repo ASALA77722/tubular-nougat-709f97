@@ -188,6 +188,36 @@ for slug in sorted(SELECTIONS):
     if re.search(r'\d+[.,]\d{2}\s*€', re.sub(r'<[^>]+>', ' ', contenu)):
         erreurs.append(f"sélection {slug} : un prix est affiché (interdit hors API Amazon)")
 
+# --- page de recherches Amazon affiliées ------------------------------------
+recherches_amazon = lire("amazon.html")
+if not recherches_amazon:
+    erreurs.append("page des recherches Amazon manquante : amazon.html")
+else:
+    liens_recherche = list(re.finditer(
+        r'<a\b[^>]*href="(https://www\.amazon\.fr/s\?k=[^"]*tag=lesbeauxreper-21[^"]*)"[^>]*>',
+        recherches_amazon,
+    ))
+    if len(liens_recherche) != 300:
+        erreurs.append(f"amazon.html : 300 liens affiliés attendus, {len(liens_recherche)} trouvés")
+    if len({m.group(1) for m in liens_recherche}) != len(liens_recherche):
+        erreurs.append("amazon.html : des liens affiliés sont dupliqués")
+    for lien in liens_recherche:
+        if 'rel="sponsored nofollow noopener"' not in lien.group(0):
+            erreurs.append("amazon.html : un lien ne porte pas rel=sponsored nofollow noopener")
+            break
+    for categorie in ("Tapis", "Plaids", "Rideaux", "Lumières"):
+        if categorie not in recherches_amazon:
+            erreurs.append(f"amazon.html : catégorie manquante ({categorie})")
+    if "luminaires" in recherches_amazon.lower():
+        erreurs.append("amazon.html : utiliser la catégorie « lumieres », jamais « luminaires »")
+    if re.search(r'\d+[.,]\d{2}\s*€', re.sub(r'<[^>]+>', ' ', recherches_amazon)):
+        erreurs.append("amazon.html : aucun prix Amazon ne doit être affiché")
+    for page in [p for p in pages if os.path.relpath(p, RACINE) != "apercu-comparateur.html"]:
+        with open(page, encoding="utf-8") as flux:
+            source = flux.read()
+        if os.path.relpath(page, RACINE) != "amazon.html" and 'href="/amazon.html"' not in source:
+            erreurs.append(f"{relatif(page)} : lien vers Recherches Amazon manquant dans le menu")
+
 # --- sélection produits ------------------------------------------------------
 accueil = lire("index.html") or ""
 cartes = re.findall(r'<article class="offer-card"', accueil)

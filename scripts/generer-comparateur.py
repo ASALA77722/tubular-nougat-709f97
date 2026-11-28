@@ -160,11 +160,13 @@ def page(cartes, blocs_top, shops):
         '<nav aria-label="Navigation principale" class="desktop-nav">'
         '<a href="/index.html#guides">Les guides</a>'
         '<a href="/comparer.html" aria-current="page">Comparer</a>'
+        '<a href="/amazon.html">Amazon</a>'
         '</nav><a class="header-cta" href="/index.html">Retour à l’accueil ↗</a>'
         '<button aria-controls="mobile-nav" aria-expanded="false" aria-label="Ouvrir le menu" '
         'class="menu-toggle" type="button"><span></span><span></span></button></div>'
         '<nav aria-label="Navigation mobile" class="mobile-nav" hidden id="mobile-nav">'
-        '<a href="/index.html#guides">Les guides</a><a href="/comparer.html">Comparer</a></nav></header>'
+        '<a href="/index.html#guides">Les guides</a><a href="/comparer.html">Comparer</a>'
+        '<a href="/amazon.html">Amazon</a></nav></header>'
     )
 
     options_cat = "".join(f'<option value="{c}">{l}</option>' for c, l, _ in CATEGORIES)
