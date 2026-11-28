@@ -189,6 +189,7 @@ def generer_selection_produits() -> tuple[str, int]:
     groupes_html = []
     for slug, nom in categories.items():
         fiches = par_categorie[slug]
+        libelle_fiches = "fiche" if len(fiches) == 1 else "fiches"
         cartes = []
         for produit in fiches:
             url = f"https://www.amazon.fr/dp/{produit['asin']}?tag={TAG_ATTENDU}"
@@ -203,7 +204,7 @@ def generer_selection_produits() -> tuple[str, int]:
             )
         groupes_html.append(
             f'<section class="amazon-product-group" aria-labelledby="selection-{slug}">'
-            f'<h3 id="selection-{slug}">{html.escape(nom)} <small>{len(fiches)} fiches</small></h3>'
+            f'<h3 id="selection-{slug}">{html.escape(nom)} <small>{len(fiches)} {libelle_fiches}</small></h3>'
             '<ul class="amazon-product-grid" data-amazon-products="' + slug + '">'
             + "".join(cartes) + '</ul></section>'
         )
