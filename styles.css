@@ -18,3 +18,6 @@
 .checklist{counter-reset:steps;list-style:none;padding:0!important;margin:24px 0}.checklist li{counter-increment:steps;position:relative;padding:0 0 17px 44px;min-height:32px}.checklist li:before{content:counter(steps);position:absolute;left:0;top:1px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--forest);color:#fff;font-size:11px;font-weight:bold}@media(max-width:700px){.table-scroll{margin-left:-22px;margin-right:-22px;padding:0 22px}.comparison-table{min-width:620px}}
 
 .product-reference{height:100%;display:grid;place-items:center;background:#e8e8dc;color:#283b31;font:clamp(24px,3vw,38px) Georgia,serif;letter-spacing:.06em;padding:20px;position:relative}.footer-bottom{flex-wrap:wrap;gap:16px}
+
+/* plancher de lisibilité : aucun texte sous 10 px sur mobile */
+@media(max-width:700px){.library-end,.hero-bottom,.visual-number,.card-category,.eyebrow,.hero-footnote,.image-index,.announcement,.header-cta,.offer-card small,.offers-notice{font-size:10px!important}.offer-photo .product-reference::after{font-size:10px!important}}
