@@ -1,5 +1,5 @@
 {
-  "mise_a_jour": "2026-11-28",
+  "mise_a_jour": "2026-11-27",
   "produits": [
     {
       "id": "ikea-tiphede-20470047",
@@ -247,21 +247,13 @@
       "type": "Tapis extérieur/intérieur réversible",
       "categorie": "tapis",
       "caracteristiques": "160 × 230 cm · vert sapin",
-      "prix": 82.99,
-      "prix_affiche": "82,99 €",
+      "prix": null,
+      "prix_affiche": null,
       "url": "https://www.maisonsdumonde.com/FR/fr/p/tapis-exterieur-et-interieur-160x230-vert-sapin-3-en-1-reversible-lyn2-ax-M21015880.htm",
-      "note": "Réversible, polypropylène, hydrofuge et anti-taches. Le marchand affiche 119,99 € barré.",
-      "points_forts": [
-        "Utilisable dehors et dedans",
-        "Hydrofuge et anti-taches",
-        "Réversible : deux décors"
-      ],
-      "points_faibles": [
-        "Vendu par un vendeur partenaire : retours payants",
-        "Tissé à plat, peu moelleux"
-      ],
-      "disponibilite": "En stock le 28/11/2026",
-      "releve": "2026-11-28"
+      "note": "Prix, disponibilité, vendeur et caractéristiques à confirmer directement sur la fiche marchande.",
+      "points_forts": [],
+      "points_faibles": [],
+      "releve": null
     },
     {
       "id": "mdm-pablo-M26036864",
@@ -271,21 +263,13 @@
       "type": "Tapis intérieur à rayures",
       "categorie": "tapis",
       "caracteristiques": "160 × 230 cm · noir et blanc",
-      "prix": 129.99,
-      "prix_affiche": "129,99 €",
+      "prix": null,
+      "prix_affiche": null,
       "url": "https://www.maisonsdumonde.com/FR/fr/p/tapis-interieur-rayures-noir-et-blanc-160x230cm-pablo-M26036864.htm",
-      "note": "Polypropylène, décrit comme épais et doux. Vendu par un vendeur partenaire (sweeek).",
-      "points_forts": [
-        "Épais et doux",
-        "Motif intemporel",
-        "Facile à entretenir"
-      ],
-      "points_faibles": [
-        "Retours payants",
-        "Vendu par un vendeur partenaire"
-      ],
-      "disponibilite": "En stock le 28/11/2026",
-      "releve": "2026-11-28"
+      "note": "Prix, disponibilité, vendeur et caractéristiques à confirmer directement sur la fiche marchande.",
+      "points_forts": [],
+      "points_faibles": [],
+      "releve": null
     },
     {
       "id": "mdm-loft-M21095494",
@@ -295,21 +279,13 @@
       "type": "Tapis lavable antidérapant",
       "categorie": "tapis",
       "caracteristiques": "160 × 230 cm · blanc",
-      "prix": 99.57,
-      "prix_affiche": "99,57 €",
+      "prix": null,
+      "prix_affiche": null,
       "url": "https://www.maisonsdumonde.com/FR/fr/p/tapis-uni-en-blanc-160x230-cm-loft-M21095494.htm",
-      "note": "Annoncé lavable et antidérapant. Le marchand affiche 99,57 € au lieu de 165,95 €.",
-      "points_forts": [
-        "Lavable",
-        "Antidérapant",
-        "Coloris uni facile à associer"
-      ],
-      "points_faibles": [
-        "Blanc : taches visibles",
-        "Remise temporaire : le prix peut remonter"
-      ],
-      "disponibilite": "Annoncé disponible le 28/11/2026",
-      "releve": "2026-11-28"
+      "note": "Prix, disponibilité, vendeur et caractéristiques à confirmer directement sur la fiche marchande.",
+      "points_forts": [],
+      "points_faibles": [],
+      "releve": null
     }
   ]
 }
