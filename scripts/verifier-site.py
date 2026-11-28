@@ -9,12 +9,14 @@ Contrôle, sans réseau :
   - métadonnées essentielles (title, description, lang="fr") ;
   - cohérence du sitemap.xml avec les fichiers réels ;
   - absence des anciennes images IKEA en base64 dans index.html ;
-  - présence de l'avertissement « à compléter » dans mentions.html ;
+  - mentions.html complète : éditeur, hébergeur, contact, confidentialité,
+    droits RGPD, et absence de l'ancien avertissement « à compléter » ;
   - aucune trace de secret (clé, token, mot de passe) dans les fichiers web.
 
 Code de sortie 0 si aucune erreur, 1 sinon. Les avertissements ne bloquent pas.
 """
 import html
+import json
 import os
 import re
 import sys
@@ -23,7 +25,7 @@ from urllib.parse import unquote
 RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 SITE = "https://tubular-nougat-709f97.netlify.app/"
 FICHIERS_REQUIS = [
-    "index.html", "styles.css", "app.js", "mentions.html", "a-propos.html",
+    "index.html", "mentions.html", "a-propos.html",
     "contact.html", "404.html", "favicon.svg", "robots.txt", "sitemap.xml",
     "_headers",
 ]
@@ -94,13 +96,23 @@ for nom in FICHIERS_REQUIS:
     if not os.path.exists(os.path.join(RACINE, nom)):
         erreurs.append(f"fichier requis manquant : {nom}")
 
+# le script JS doit exister sous le nom exact cité dans les pages
+accueil_brut = lire("index.html") or ""
+for motif, libelle in ((r'src="/([^"]+\.js)"', "script"),
+                       (r'href="/([^"]+\.css)"', "style")):
+    m = re.search(motif, accueil_brut)
+    if m and not os.path.exists(os.path.join(RACINE, m.group(1))):
+        erreurs.append(f"{libelle} cité mais absent : {m.group(1)}")
+
 dossier_articles = os.path.join(RACINE, "articles")
 guides = sorted(os.listdir(dossier_articles)) if os.path.isdir(dossier_articles) else []
 for manquant in GUIDES_ATTENDUS:
     if manquant not in guides:
         erreurs.append(f"guide manquant : articles/{manquant}")
+SELECTIONS = {'top-tapis-salon.html', 'top-plaids-canape.html',
+              'top-rideaux-occultants.html', 'top-lampes-salon.html'}
 for inattendu in guides:
-    if inattendu not in GUIDES_ATTENDUS:
+    if inattendu not in GUIDES_ATTENDUS and inattendu not in SELECTIONS:
         avertissements.append(f"article inattendu dans articles/ : {inattendu}")
 
 # --- métadonnées ------------------------------------------------------------
@@ -140,8 +152,66 @@ if accueil:
 mentions = lire("mentions.html")
 if mentions:
     texte = html.unescape(mentions)
-    if "À compléter" not in texte and "à compléter" not in texte:
-        erreurs.append("mentions.html : l'avertissement « à compléter » a disparu")
+    # la page doit être complète : l'avertissement de chantier ne doit plus figurer
+    if "À compléter avant publication" in texte or "cette page est une base éditoriale" in texte:
+        erreurs.append("mentions.html : l'avertissement « à compléter » est toujours présent")
+    obligatoires = {
+        "éditeur identifié": "Éditeur du site",
+        "hébergeur nommé": "Netlify, Inc.",
+        "adresse de contact": "lesbeauxreperes@gmail.com",
+        "confidentialité": "Confidentialité",
+        "droits RGPD": "RGPD",
+        "date de mise à jour": "Dernière mise à jour",
+    }
+    for libelle, chaine in obligatoires.items():
+        if chaine not in texte:
+            erreurs.append(f"mentions.html : information manquante ({libelle})")
+    # aucune donnée personnelle inventée ne doit apparaître
+    for interdit in ("SIREN", "SIRET", "TVA intracommunautaire"):
+        if re.search(interdit + r"\s*[:]?\s*\d{5,}", texte):
+            erreurs.append(f"mentions.html : identifiant {interdit} inventé")
+
+# --- pages de sélection Amazon ------------------------------------------------
+for slug in sorted(SELECTIONS):
+    slug = slug[:-5]  # nom de fichier -> identifiant de page
+    contenu = lire(f"articles/{slug}.html")
+    if not contenu:
+        erreurs.append(f"sélection : articles/{slug}.html manquant")
+        continue
+    liens = re.findall(r'href="(https://www\.amazon\.fr/[^"]*tag=lesbeauxreper-21[^"]*)"', contenu)
+    if len(liens) < 3:
+        erreurs.append(f"sélection {slug} : seulement {len(liens)} lien(s) Amazon")
+    for l in liens:
+        if 'rel="sponsored nofollow noopener"' not in contenu:
+            erreurs.append(f"sélection {slug} : attribution rel=sponsored absente")
+            break
+    if re.search(r'\d+[.,]\d{2}\s*€', re.sub(r'<[^>]+>', ' ', contenu)):
+        erreurs.append(f"sélection {slug} : un prix est affiché (interdit hors API Amazon)")
+
+# --- sélection produits ------------------------------------------------------
+accueil = lire("index.html") or ""
+cartes = re.findall(r'<article class="offer-card"', accueil)
+if len(cartes) < 10:
+    erreurs.append(f"accueil : seulement {len(cartes)} produits dans la sélection")
+for lien_ikea in re.findall(r'href="(https://www\.ikea\.com/fr/fr/[^"]+)"', accueil):
+    if not (lien_ikea.startswith("https://www.ikea.com/fr/fr/p/")
+            or lien_ikea.startswith("https://www.ikea.com/fr/fr/search/?q=")):
+        erreurs.append(f"lien IKEA de forme inattendue : {lien_ikea}")
+if 'data-affiliate="true"' in accueil:
+    avertissements.append("un lien est marqué affilié sans programme actif : à vérifier")
+
+# --- données structurées ----------------------------------------------------
+for nom in ["index.html"] + [f"articles/{g}" for g in GUIDES_ATTENDUS]:
+    contenu = lire(nom)
+    if not contenu:
+        continue
+    for bloc in re.findall(r'<script type="application/ld\+json">(.*?)</script>', contenu, re.S):
+        try:
+            json.loads(bloc)
+        except Exception:
+            erreurs.append(f"{nom} : données structurées JSON invalides")
+    if nom != "index.html" and 'application/ld+json' not in contenu:
+        avertissements.append(f"{nom} : pas de données structurées")
 
 # --- secrets ----------------------------------------------------------------
 # Recherche d'affectations réelles, pas de simples mots : « token » ou « secret »
