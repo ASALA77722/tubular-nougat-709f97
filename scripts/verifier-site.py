@@ -261,26 +261,13 @@ else:
         if os.path.relpath(page, RACINE) != "amazon.html" and 'href="/amazon.html"' not in source:
             erreurs.append(f"{relatif(page)} : lien vers Recherches Amazon manquant dans le menu")
 
-# --- Amazon présent sur l'accueil et dans le comparateur ---------------------
+# --- Fiches Amazon réservées aux pages dédiées -------------------------------
 if asins_attendus:
     accueil_source = lire("index.html") or ""
-    section_match = re.search(r"<!-- AMAZON-HOME:START -->(.*?)<!-- AMAZON-HOME:END -->", accueil_source, re.S)
-    if not section_match:
-        erreurs.append("index.html : section Amazon de l'accueil absente")
-    else:
-        liens_accueil = list(re.finditer(
-            r'<a\b[^>]*href="https://www\.amazon\.fr/dp/(?P<asin>[A-Z0-9]{10})\?tag=lesbeauxreper-21"[^>]*>',
-            section_match.group(1),
-        ))
-        if len(liens_accueil) != len(asins_attendus) or {lien.group("asin") for lien in liens_accueil} != set(asins_attendus):
-            erreurs.append("index.html : les fiches Amazon de l'accueil ne correspondent pas au catalogue")
-        for lien in liens_accueil:
-            if 'rel="sponsored nofollow noopener"' not in lien.group(0):
-                erreurs.append("index.html : un lien Amazon de l'accueil n'est pas signalé sponsored")
-                break
-        texte_accueil_amazon = re.sub(r"<[^>]+>", " ", section_match.group(1))
-        if re.search(r'\d+[.,]\d{2}\s*€', html.unescape(texte_accueil_amazon)):
-            erreurs.append("index.html : aucun prix Amazon ne doit être affiché dans la section d'accueil")
+    if "AMAZON-HOME:START" in accueil_source or re.search(r'<article class="offer-card\b', accueil_source):
+        erreurs.append("index.html : les fiches IKEA/Amazon de la page d’accueil doivent rester retirées")
+    if 'href="/amazon.html"' not in accueil_source:
+        erreurs.append("index.html : le lien vers les recherches Amazon est manquant")
 
     comparateur = lire("comparer.html") or ""
     liens_comparateur = list(re.finditer(
@@ -315,36 +302,20 @@ if asins_attendus:
             erreurs.append(f"comparer.html : option Top {nombre} absente")
             break
 
-# --- sélection produits ------------------------------------------------------
+# --- accueil allégé : guides et rubriques, sans blocs de sélection -------------
 accueil = lire("index.html") or ""
-section_ikea = re.search(r'<section[^>]*id="selection"[^>]*>(.*?)</section>', accueil, re.S)
-section_amazon = re.search(r"<!-- AMAZON-HOME:START -->(.*?)<!-- AMAZON-HOME:END -->", accueil, re.S)
-if not section_ikea or not section_amazon:
-    erreurs.append("accueil : les sélections IKEA et Amazon doivent être des sections distinctes")
-else:
-    cartes_ikea = re.findall(r'<article class="offer-card"', section_ikea.group(1))
-    cartes_amazon_accueil = re.findall(r'<article class="offer-card amazon-home-card"', section_amazon.group(1))
-    if len(cartes_ikea) < 10 or len(cartes_amazon_accueil) < 10:
-        erreurs.append("accueil : sections IKEA et Amazon doivent avoir une présence comparable")
-    elif abs(len(cartes_ikea) - len(cartes_amazon_accueil)) > max(2, round(max(len(cartes_ikea), len(cartes_amazon_accueil)) * 0.2)):
-        erreurs.append("accueil : le nombre de cartes IKEA et Amazon est trop déséquilibré")
-    if 'class="offers-grid"' not in section_ikea.group(1) or 'class="offers-grid"' not in section_amazon.group(1):
-        erreurs.append("accueil : IKEA et Amazon doivent utiliser la même grille de produits")
-    if re.search(r'<img\b', section_amazon.group(1), re.I):
-        erreurs.append("index.html : ne pas copier d'images Amazon dans la sélection d'accueil")
-    texte_amazon_accueil = section_amazon.group(1).lower()
-    mention_non_teste = any(mention in texte_amazon_accueil for mention in (
-        "pas des produits testés", "ne sont pas testés", "ne sont pas testées", "produits non testés"
-    ))
-    if "aucun prix n’est recopié" not in texte_amazon_accueil or not mention_non_teste:
-        erreurs.append("index.html : rappeler que les prix ne sont pas repris et que les produits ne sont pas testés")
-cartes = re.findall(r'<article class="offer-card"', accueil)
-if len(cartes) < 10:
-    erreurs.append(f"accueil : seulement {len(cartes)} produits dans la sélection")
-for lien_ikea in re.findall(r'href="(https://www\.ikea\.com/fr/fr/[^"]+)"', accueil):
-    if not (lien_ikea.startswith("https://www.ikea.com/fr/fr/p/")
-            or lien_ikea.startswith("https://www.ikea.com/fr/fr/search/?q=")):
-        erreurs.append(f"lien IKEA de forme inattendue : {lien_ikea}")
+if any(rep in accueil for rep in (
+    'id="top-5"', 'id="selection"', 'id="selection-amazon"',
+    "AMAZON-HOME:START", 'class="selection-card"', 'class="offer-card'
+)):
+    erreurs.append("index.html : un bloc de sélection produit est encore présent")
+nb_guides_accueil = len(re.findall(r'<a class="guide-card\b', accueil))
+if nb_guides_accueil != 10:
+    erreurs.append(f"index.html : 10 guides attendus, {nb_guides_accueil} trouvés")
+if 'href="/comparer.html"' not in accueil:
+    erreurs.append("index.html : le lien vers le comparateur est manquant")
+if 'href="/amazon.html"' not in accueil:
+    erreurs.append("index.html : le lien vers les recherches Amazon est manquant")
 if 'data-affiliate="true"' in accueil:
     avertissements.append("un lien est marqué affilié sans programme actif : à vérifier")
 

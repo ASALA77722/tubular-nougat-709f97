@@ -1,31 +1,122 @@
-document.addEventListener('DOMContentLoaded',()=>{
- const menu=document.querySelector('.menu-toggle'),mobile=document.querySelector('#mobile-nav');
- if(menu&&mobile){menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));menu.setAttribute('aria-label',open?'Ouvrir le menu':'Fermer le menu');mobile.hidden=open});mobile.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mobile.hidden=true;menu.setAttribute('aria-expanded','false')}))}
- const search=document.querySelector('#guide-search');if(!search)return;
- const guides=[...document.querySelectorAll('.guide-card')],products=[...document.querySelectorAll('.offer-card[data-cat]')],status=document.querySelector('#results-status'),empty=document.querySelector('#empty-state');
- const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- function update(scroll=false){const words=norm(search.value.trim()).split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/s$/,''):w);let ng=0,np=0;
- function match(card){const text=norm((card.dataset.search||'')+' '+card.textContent);return words.every(w=>text.includes(w))}
- guides.forEach(c=>{c.hidden=!match(c);if(!c.hidden)ng++});
- products.forEach(c=>{const bon=c.dataset.cat===undefined||catActive==='tout'||c.dataset.cat===catActive;c.hidden=!(bon&&match(c));if(!c.hidden)np++});
- if(empty)empty.hidden=ng!==0;status.textContent=ng+' guide'+(ng>1?'s':'')+' et '+np+' produit'+(np>1?'s':'')+' trouvé'+(ng+np>1?'s':'')+'.'+(np?' Les fiches IKEA et Amazon sont plus bas.':'');
- if(scroll){const firstGuide=guides.find(c=>!c.hidden),firstProduct=products.find(c=>!c.hidden),target=firstGuide||firstProduct||document.querySelector('#guides');target?.scrollIntoView({behavior:'smooth',block:'start'});}
- }
- // filtres par catégorie de produits
- let catActive='tout';
- const pastilles=[...document.querySelectorAll('.cat-filter')];
- pastilles.forEach(b=>b.addEventListener('click',()=>{
-   catActive=b.dataset.cat;
-   pastilles.forEach(x=>x.classList.toggle('is-active',x===b));
-   update();
- }));
- // une recherche arrivee par un lien (?q=...) est deja appliquee
- const q0=new URLSearchParams(location.search).get('q');
- if(q0){search.value=q0;}
- search.addEventListener('input',()=>update());document.querySelector('#main-search').addEventListener('submit',e=>{e.preventDefault();update(true)});
- document.querySelectorAll('[data-query]').forEach(b=>b.addEventListener('click',()=>{search.value=b.dataset.query;if(!b.dataset.query){catActive='tout';pastilles.forEach(x=>x.classList.toggle('is-active',x.dataset.cat==='tout'))}update(true)}));
- document.querySelector('#reset-search')?.addEventListener('click',()=>{search.value='';catActive='tout';pastilles.forEach(x=>x.classList.toggle('is-active',x.dataset.cat==='tout'));update();search.focus()});
- document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();search.focus()}});function memoriserQ(){try{const u=new URLSearchParams(location.search);const v=search.value.trim();if(v)u.set('q',v);else u.delete('q');const qs=u.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''))}catch(e){}}
- search.addEventListener('input',memoriserQ);
- update();
+document.addEventListener('DOMContentLoaded', function () {
+  const menu = document.querySelector('.menu-toggle');
+  const mobileNav = document.getElementById('mobile-nav');
+
+  if (menu && mobileNav) {
+    menu.addEventListener('click', function () {
+      const isOpen = menu.getAttribute('aria-expanded') === 'true';
+      menu.setAttribute('aria-expanded', String(!isOpen));
+      menu.setAttribute('aria-label', isOpen ? 'Ouvrir le menu' : 'Fermer le menu');
+      mobileNav.hidden = isOpen;
+    });
+
+    mobileNav.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        mobileNav.hidden = true;
+        menu.setAttribute('aria-expanded', 'false');
+        menu.setAttribute('aria-label', 'Ouvrir le menu');
+      });
+    });
+  }
+
+  const search = document.getElementById('guide-search');
+  if (!search) return;
+
+  const guides = Array.from(document.querySelectorAll('.guide-card'));
+  const form = document.getElementById('main-search');
+  const status = document.getElementById('results-status');
+  const emptyState = document.getElementById('empty-state');
+
+  function normalize(value) {
+    return String(value || '')
+      .toLocaleLowerCase('fr-FR')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function queryWords() {
+    return normalize(search.value.trim())
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(function (word) { return word.length > 3 ? word.replace(/s$/, '') : word; });
+  }
+
+  function update(scrollToGuides) {
+    const words = queryWords();
+    let visibleCount = 0;
+
+    guides.forEach(function (card) {
+      const text = normalize((card.dataset.search || '') + ' ' + card.textContent);
+      const matches = words.every(function (word) { return text.includes(word); });
+      card.hidden = !matches;
+      if (matches) visibleCount += 1;
+    });
+
+    if (emptyState) emptyState.hidden = visibleCount !== 0;
+    if (status) {
+      status.textContent = words.length
+        ? visibleCount + ' guide' + (visibleCount === 1 ? '' : 's') + ' trouvé' + (visibleCount === 1 ? '' : 's') + '.'
+        : visibleCount + ' guides à découvrir.';
+    }
+
+    if (scrollToGuides) {
+      document.getElementById('guides')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function updateAddress() {
+    try {
+      const url = new URL(window.location.href);
+      const value = search.value.trim();
+      if (value) url.searchParams.set('q', value);
+      else url.searchParams.delete('q');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch (error) {
+      // Search still works if the browser does not support URL history updates.
+    }
+  }
+
+  const initialQuery = new URLSearchParams(window.location.search).get('q');
+  if (initialQuery) search.value = initialQuery;
+
+  search.addEventListener('input', function () {
+    update(false);
+    updateAddress();
+  });
+
+  if (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      update(true);
+      updateAddress();
+    });
+  }
+
+  document.querySelectorAll('[data-query]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      search.value = button.dataset.query || '';
+      update(true);
+      updateAddress();
+    });
+  });
+
+  const resetSearch = document.getElementById('reset-search');
+  if (resetSearch) {
+    resetSearch.addEventListener('click', function () {
+      search.value = '';
+      update(false);
+      updateAddress();
+      search.focus();
+    });
+  }
+
+  document.addEventListener('keydown', function (event) {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (event.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+      event.preventDefault();
+      search.focus();
+    }
+  });
+
+  update(false);
 });
