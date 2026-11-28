@@ -212,6 +212,39 @@ else:
         erreurs.append("amazon.html : utiliser la catégorie « lumieres », jamais « luminaires »")
     if re.search(r'\d+[.,]\d{2}\s*€', re.sub(r'<[^>]+>', ' ', recherches_amazon)):
         erreurs.append("amazon.html : aucun prix Amazon ne doit être affiché")
+
+    donnees_catalogue = lire("data/amazon-produits.json")
+    asins_attendus = []
+    if not donnees_catalogue:
+        erreurs.append("data/amazon-produits.json : catalogue de fiches Amazon manquant")
+    else:
+        try:
+            catalogue = json.loads(donnees_catalogue)
+            asins_attendus = [produit["asin"] for produit in catalogue["produits"]]
+        except (json.JSONDecodeError, KeyError, TypeError):
+            erreurs.append("data/amazon-produits.json : catalogue JSON invalide")
+
+    liens_produits = list(re.finditer(
+        r'<a\b(?=[^>]*href="https://www\.amazon\.fr/dp/(?P<asin>[A-Z0-9]{10})\?tag=lesbeauxreper-21")[^>]*>(?P<texte>.*?)</a>',
+        recherches_amazon, re.S,
+    ))
+    asins_affiches = [lien.group("asin") for lien in liens_produits]
+    if len(liens_produits) != len(asins_attendus):
+        erreurs.append(
+            f"amazon.html : {len(asins_attendus)} fiches directes attendues, {len(liens_produits)} trouvées"
+        )
+    if len(asins_attendus) != len(set(asins_attendus)):
+        erreurs.append("data/amazon-produits.json : un ASIN de fiche directe est dupliqué")
+    if set(asins_affiches) != set(asins_attendus):
+        erreurs.append("amazon.html : les ASIN des fiches directes ne correspondent pas au catalogue")
+    for lien in liens_produits:
+        if 'rel="sponsored nofollow noopener"' not in lien.group(0):
+            erreurs.append("amazon.html : une fiche directe ne porte pas rel=sponsored nofollow noopener")
+            break
+        if "Partenaire Amazon" not in html.unescape(lien.group("texte")):
+            erreurs.append("amazon.html : la mention « Partenaire Amazon » manque sur une fiche directe")
+            break
+
     for page in [p for p in pages if os.path.relpath(p, RACINE) != "apercu-comparateur.html"]:
         with open(page, encoding="utf-8") as flux:
             source = flux.read()
