@@ -19,8 +19,13 @@ document.addEventListener('DOMContentLoaded',()=>{
    pastilles.forEach(x=>x.classList.toggle('is-active',x===b));
    update();
  }));
+ // une recherche arrivee par un lien (?q=...) est deja appliquee
+ const q0=new URLSearchParams(location.search).get('q');
+ if(q0){search.value=q0;}
  search.addEventListener('input',()=>update());document.querySelector('#main-search').addEventListener('submit',e=>{e.preventDefault();update(true)});
  document.querySelectorAll('[data-query]').forEach(b=>b.addEventListener('click',()=>{search.value=b.dataset.query;update(true)}));
  document.querySelector('#reset-search')?.addEventListener('click',()=>{search.value='';update();search.focus()});
- document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();search.focus()}});update();
+ document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();search.focus()}});function memoriserQ(){try{const u=new URLSearchParams(location.search);const v=search.value.trim();if(v)u.set('q',v);else u.delete('q');const qs=u.toString();history.replaceState(null,'',location.pathname+(qs?'?'+qs:''))}catch(e){}}
+ search.addEventListener('input',memoriserQ);
+ update();
 });

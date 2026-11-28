@@ -1,0 +1,86 @@
+{
+  "mise_a_jour": "2026-11-28",
+  "enseignes": {
+    "ikea": {
+      "nom": "IKEA",
+      "affilie": false,
+      "prix_publies": true,
+      "note": "Catégories vérifiées le 28/11/2026. Pour les plaids, rideaux et luminaires, la recherche IKEA est utilisée : elle accepte n'importe quel mot et ne peut pas renvoyer une page morte.",
+      "categories": {
+        "tapis": "https://www.ikea.com/fr/fr/cat/tapis-10653/",
+        "plaids": "https://www.ikea.com/fr/fr/search/?q=plaid",
+        "rideaux": "https://www.ikea.com/fr/fr/search/?q=rideau%20occultant",
+        "luminaires": "https://www.ikea.com/fr/fr/search/?q=lampadaire"
+      },
+      "repli_recherche": "https://www.ikea.com/fr/fr/search/?q={q}"
+    },
+    "amazon": {
+      "nom": "Amazon",
+      "affilie": true,
+      "prix_publies": false,
+      "note": "Lien affilié (identifiant lesbeauxreper-21). Aucun prix affiché : l'API officielle n'est pas accessible et le contrat interdit de reprendre les prix autrement.",
+      "categories": {},
+      "repli_recherche": "https://www.amazon.fr/s?k={q}&tag=lesbeauxreper-21"
+    },
+    "leroymerlin": {
+      "nom": "Leroy Merlin",
+      "affilie": false,
+      "prix_publies": false,
+      "note": "Catégories vérifiées le 28/11/2026. La recherche libre du site n'a pas pu être validée : seuls des liens de catégorie sont utilisés.",
+      "categories": {
+        "tapis": "https://www.leroymerlin.fr/produits/decoration/tapis/",
+        "plaids": "https://www.leroymerlin.fr/produits/decoration-eclairage/coussin-plaid-et-pouf/plaid/plaid-p.html"
+      },
+      "repli_recherche": "https://www.leroymerlin.fr/produits/decoration/tapis/"
+    },
+    "conforama": {
+      "nom": "Conforama",
+      "affilie": false,
+      "prix_publies": false,
+      "note": "Catégorie Tapis vérifiée le 28/11/2026. La recherche libre du site n'a pas pu être validée : seul le lien de catégorie est utilisé.",
+      "categories": {
+        "tapis": "https://www.conforama.fr/decoration-textile/tapis/c/0502"
+      },
+      "repli_recherche": "https://www.conforama.fr/s/tapis-salon-rond"
+    },
+    "maisonsdumonde": {
+      "nom": "Maisons du Monde",
+      "affilie": false,
+      "prix_publies": true,
+      "note": "Prix relevés un par un sur les fiches produits le 28/11/2026. Certains articles sont vendus par des vendeurs partenaires. La recherche du site n'a pas pu être testée : les liens pointent vers la catégorie Tapis, vérifiée.",
+      "categories": {
+        "tapis": "https://www.maisonsdumonde.com/FR/fr/c/tapis-1559ac122904996dcae8be4c5de8fda6"
+      },
+      "repli_recherche": "https://www.maisonsdumonde.com/FR/fr/c/tapis-1559ac122904996dcae8be4c5de8fda6"
+    },
+    "hmhome": {
+      "nom": "H&M Home",
+      "affilie": false,
+      "prix_publies": false,
+      "note": "Recherche vérifiée le 28/11/2026 (100 résultats pour « plaid »). Aucun prix repris.",
+      "categories": {
+        "plaids": "https://www2.hm.com/fr_fr/maison/catalogue-par-produit/linge-de-lit/couvertures.html"
+      },
+      "repli_recherche": "https://www2.hm.com/fr_fr/search-results.html?q={q}"
+    },
+    "laredoute": {
+      "nom": "La Redoute",
+      "affilie": false,
+      "prix_publies": false,
+      "note": "Catégories vérifiées le 28/11/2026. Aucun prix repris.",
+      "categories": {
+        "plaids": "https://www.laredoute.fr/pplp/100/84100/157864/cat-84146.aspx",
+        "tapis": "https://www.laredoute.fr/pplp/100/75363/cat-75509.aspx"
+      },
+      "repli_recherche": "https://www.laredoute.fr/pplp/100/84100/157864/cat-84146.aspx"
+    },
+    "zarahome": {
+      "nom": "Zara Home",
+      "affilie": false,
+      "prix_publies": false,
+      "note": "Aucune URL de recherche ou de catégorie n'a pu être vérifiée le 28/11/2026 : l'adresse testée renvoie une page d'erreur. Le lien direct est donc désactivé plutôt qu'inventé.",
+      "categories": {},
+      "repli_recherche": null
+    }
+  }
+}
