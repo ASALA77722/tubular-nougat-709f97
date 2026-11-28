@@ -221,6 +221,12 @@ else:
         try:
             catalogue = json.loads(donnees_catalogue)
             asins_attendus = [produit["asin"] for produit in catalogue["produits"]]
+            if catalogue.get("controle_le") != "2026-11-28":
+                erreurs.append("data/amazon-produits.json : les fiches doivent indiquer le contrôle du 2026-11-28")
+            if len(asins_attendus) != 15:
+                erreurs.append(f"data/amazon-produits.json : 15 fiches contrôlées attendues, {len(asins_attendus)} trouvées")
+            if "B0C89WC5RZ" not in asins_attendus:
+                erreurs.append("data/amazon-produits.json : l'ASIN B0C89WC5RZ manque à la sélection contrôlée")
         except (json.JSONDecodeError, KeyError, TypeError):
             erreurs.append("data/amazon-produits.json : catalogue JSON invalide")
 

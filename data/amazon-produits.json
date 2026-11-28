@@ -1,5 +1,5 @@
 {
-  "controle_le": "2026-11-27",
+  "controle_le": "2026-11-28",
   "note": "Disponibilité consultée sur les fiches Amazon.fr à cette date ; elle peut changer. Aucun prix ni avis n'est stocké.",
   "produits": [
     {
@@ -32,6 +32,14 @@
       "marque": "BYBSRLL",
       "titre": "Tapis géométrique gris et noir",
       "details": "120 × 180 cm · lavable en machine",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B0C89WC5RZ",
+      "categorie": "tapis",
+      "marque": "Teppich-Traum",
+      "titre": "Tapis de couloir aspect jute",
+      "details": "Tissage plat · pour balcon, terrasse, jardin et salon",
       "etat_au_controle": "En stock"
     },
     {
