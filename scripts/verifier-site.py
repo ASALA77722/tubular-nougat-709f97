@@ -25,7 +25,7 @@ from urllib.parse import unquote
 RACINE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 SITE = "https://tubular-nougat-709f97.netlify.app/"
 FICHIERS_REQUIS = [
-    "index.html", "styles.css", "mentions.html", "a-propos.html",
+    "index.html", "mentions.html", "a-propos.html",
     "contact.html", "404.html", "favicon.svg", "robots.txt", "sitemap.xml",
     "_headers",
 ]
@@ -98,10 +98,11 @@ for nom in FICHIERS_REQUIS:
 
 # le script JS doit exister sous le nom exact cité dans les pages
 accueil_brut = lire("index.html") or ""
-m_js = re.search(r'src="/([^"]+\.js)"', accueil_brut)
-if m_js:
-    if not os.path.exists(os.path.join(RACINE, m_js.group(1))):
-        erreurs.append(f"script cité mais absent : {m_js.group(1)}")
+for motif, libelle in ((r'src="/([^"]+\.js)"', "script"),
+                       (r'href="/([^"]+\.css)"', "style")):
+    m = re.search(motif, accueil_brut)
+    if m and not os.path.exists(os.path.join(RACINE, m.group(1))):
+        erreurs.append(f"{libelle} cité mais absent : {m.group(1)}")
 
 dossier_articles = os.path.join(RACINE, "articles")
 guides = sorted(os.listdir(dossier_articles)) if os.path.isdir(dossier_articles) else []
