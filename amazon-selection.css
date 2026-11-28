@@ -1,0 +1,127 @@
+/* Product fiches on amazon.html: text-only so no Amazon images or copied prices are used. */
+.amazon-selection {
+  margin: 44px 0 56px;
+  scroll-margin-top: 24px;
+}
+
+.amazon-selection > h2 {
+  margin-top: 0;
+}
+
+.amazon-selection-note {
+  padding: 16px 18px;
+  border-left: 3px solid #80927f;
+  background: #f0ece2;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.amazon-selection-note p:last-child {
+  margin-bottom: 0;
+}
+
+.amazon-product-groups {
+  display: grid;
+  gap: 26px;
+  margin: 26px 0;
+}
+
+.amazon-product-group h3 {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font: normal 25px/1.2 var(--serif);
+}
+
+.amazon-product-group h3 small {
+  color: var(--muted);
+  font: 11px/1.4 var(--sans);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+.amazon-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 13px;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+.article-content .amazon-product-grid > li {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+}
+
+.amazon-product-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 190px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.amazon-product-brand {
+  margin: 0 0 8px !important;
+  color: #778174;
+  font-size: 10px !important;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.4 !important;
+  text-transform: uppercase;
+}
+
+.article-content .amazon-product-card h4 {
+  margin: 0 0 7px;
+  color: var(--ink);
+  font: normal 21px/1.25 var(--serif);
+}
+
+.amazon-product-details {
+  margin: 0 0 15px !important;
+  color: #667266;
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+
+.article-content .amazon-product-card .amazon-product-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding: 9px 11px;
+  border: 1px solid #9ba99a;
+  color: #283b31;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.article-content .amazon-product-card .amazon-product-link:hover {
+  border-color: #283b31;
+  background: #e9ece2;
+}
+
+.article-content .amazon-product-card .amazon-product-link:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .amazon-selection {
+    margin-top: 34px;
+  }
+
+  .amazon-product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .amazon-product-card {
+    min-height: 0;
+  }
+}

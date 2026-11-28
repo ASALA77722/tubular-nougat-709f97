@@ -1,0 +1,118 @@
+{
+  "controle_le": "2026-11-27",
+  "note": "Disponibilité consultée sur les fiches Amazon.fr à cette date ; elle peut changer. Aucun prix ni avis n'est stocké.",
+  "produits": [
+    {
+      "asin": "B0DPFFPZ6H",
+      "categorie": "tapis",
+      "marque": "BEIMO",
+      "titre": "Tapis abstrait gris clair",
+      "details": "120 × 170 cm · lavable en machine",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B0DPFHK9TY",
+      "categorie": "tapis",
+      "marque": "BEIMO",
+      "titre": "Tapis abstrait gris",
+      "details": "120 × 170 cm · lavable en machine",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B0DNF7MYKR",
+      "categorie": "tapis",
+      "marque": "BEIMO",
+      "titre": "Tapis vintage brun",
+      "details": "120 × 170 cm · lavable en machine",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B0DPSGPVTJ",
+      "categorie": "tapis",
+      "marque": "BYBSRLL",
+      "titre": "Tapis géométrique gris et noir",
+      "details": "120 × 180 cm · lavable en machine",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B0C4L8MT1C",
+      "categorie": "plaids",
+      "marque": "Bedsure",
+      "titre": "Plaid polaire blanc",
+      "details": "230 × 270 cm",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B0FRYW12YZ",
+      "categorie": "plaids",
+      "marque": "GOUTUI",
+      "titre": "Plaid blanc cassé pour canapé",
+      "details": "100 × 260 cm",
+      "etat_au_controle": "Commande possible ; expédition annoncée sous 6 à 7 jours"
+    },
+    {
+      "asin": "B0BS1DYP7R",
+      "categorie": "plaids",
+      "marque": "ecosa",
+      "titre": "Plaid polaire bleu",
+      "details": "150 × 200 cm",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B0B1Q991VL",
+      "categorie": "plaids",
+      "marque": "QOFLY",
+      "titre": "Plaid microfibre crème",
+      "details": "150 × 200 cm",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B0D418FVHY",
+      "categorie": "plaids",
+      "marque": "BEDELITE",
+      "titre": "Couverture blanc crème",
+      "details": "150 × 200 cm",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B01IAX26MI",
+      "categorie": "rideaux",
+      "marque": "PONY DANCE",
+      "titre": "Rideaux occultants gris, lot de deux",
+      "details": "140 × 240 cm · finition à œillets",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B0C7FZ4T6V",
+      "categorie": "rideaux",
+      "marque": "MAYNUO",
+      "titre": "Rideaux occultants thermiques à motif, lot de deux",
+      "details": "140 × 240 cm · finition à œillets",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B01CFVKZBK",
+      "categorie": "rideaux",
+      "marque": "Deconovo",
+      "titre": "Rideaux thermiques blanc et gris, lot de deux",
+      "details": "135 × 240 cm",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B01LAI4D8K",
+      "categorie": "rideaux",
+      "marque": "Deconovo",
+      "titre": "Rideaux occultants beiges, lot de deux",
+      "details": "135 × 240 cm · tissu thermique",
+      "etat_au_controle": "En stock"
+    },
+    {
+      "asin": "B09XDRCX7J",
+      "categorie": "lumieres",
+      "marque": "mukuxin",
+      "titre": "Lampadaire LED avec liseuse intégrée",
+      "details": "42 W · intensité réglable · télécommande et commande tactile",
+      "etat_au_controle": "En stock"
+    }
+  ]
+}

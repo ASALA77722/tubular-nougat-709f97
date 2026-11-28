@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 import json
 import re
+from datetime import date
 from pathlib import Path
 from urllib.parse import quote_plus
 
@@ -12,6 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://tubular-nougat-709f97.netlify.app/"
 TAG_ATTENDU = "lesbeauxreper-21"
 DATE_SITEMAP = "2026-11-27"
+MOIS_FR = {
+    1: "janvier", 2: "février", 3: "mars", 4: "avril", 5: "mai", 6: "juin",
+    7: "juillet", 8: "août", 9: "septembre", 10: "octobre", 11: "novembre", 12: "décembre",
+}
 
 
 def combinaison(prefixe: str, premiers: list[str], seconds: list[str]) -> list[str]:
@@ -144,6 +149,78 @@ def toutes_les_recherches() -> list[tuple[str, str, str, str]]:
     return lignes
 
 
+def generer_selection_produits() -> tuple[str, int]:
+    """Construit les fiches directes à partir des ASIN contrôlés individuellement."""
+    catalogue = json.loads((ROOT / "data/amazon-produits.json").read_text(encoding="utf-8"))
+    try:
+        date_controle = date.fromisoformat(catalogue["controle_le"])
+    except (KeyError, TypeError, ValueError) as erreur:
+        raise ValueError("La date de contrôle des fiches Amazon doit être au format AAAA-MM-JJ.") from erreur
+
+    produits = catalogue.get("produits")
+    categories = {slug: nom for slug, nom, _ in GROUPES}
+    if not isinstance(produits, list) or not produits:
+        raise ValueError("Le catalogue de fiches Amazon est vide ou invalide.")
+
+    asins: set[str] = set()
+    par_categorie: dict[str, list[dict[str, str]]] = {slug: [] for slug in categories}
+    for produit in produits:
+        if not isinstance(produit, dict):
+            raise ValueError("Chaque fiche du catalogue Amazon doit être un objet JSON.")
+        asin = produit.get("asin", "")
+        categorie = produit.get("categorie", "")
+        if not isinstance(asin, str) or not re.fullmatch(r"[A-Z0-9]{10}", asin):
+            raise ValueError(f"ASIN Amazon invalide : {asin!r}")
+        if not isinstance(categorie, str):
+            raise ValueError(f"Catégorie Amazon invalide pour {asin} : {categorie!r}")
+        if asin in asins:
+            raise ValueError(f"ASIN Amazon dupliqué : {asin}")
+        asins.add(asin)
+        if categorie not in par_categorie:
+            raise ValueError(f"Catégorie Amazon inconnue pour {asin} : {categorie!r}")
+        for champ in ("marque", "titre", "details", "etat_au_controle"):
+            if not isinstance(produit.get(champ), str) or not produit[champ].strip():
+                raise ValueError(f"Champ {champ!r} manquant pour l'ASIN {asin}.")
+        par_categorie[categorie].append(produit)
+
+    if any(not fiches for fiches in par_categorie.values()):
+        raise ValueError("Chaque catégorie doit contenir au moins une fiche produit vérifiée.")
+
+    groupes_html = []
+    for slug, nom in categories.items():
+        fiches = par_categorie[slug]
+        cartes = []
+        for produit in fiches:
+            url = f"https://www.amazon.fr/dp/{produit['asin']}?tag={TAG_ATTENDU}"
+            cartes.append(
+                '<li><article class="amazon-product-card">'
+                '<p class="amazon-product-brand">' + html.escape(produit["marque"]) + '</p>'
+                '<h4>' + html.escape(produit["titre"]) + '</h4>'
+                '<p class="amazon-product-details">' + html.escape(produit["details"]) + '</p>'
+                '<a class="amazon-product-link" href="' + html.escape(url, quote=True) + '" '
+                'rel="sponsored nofollow noopener" target="_blank">'
+                'Voir la fiche — Partenaire Amazon ↗</a></article></li>'
+            )
+        groupes_html.append(
+            f'<section class="amazon-product-group" aria-labelledby="selection-{slug}">'
+            f'<h3 id="selection-{slug}">{html.escape(nom)} <small>{len(fiches)} fiches</small></h3>'
+            '<ul class="amazon-product-grid" data-amazon-products="' + slug + '">'
+            + "".join(cartes) + '</ul></section>'
+        )
+
+    date_affichee = f"{date_controle.day} {MOIS_FR[date_controle.month]} {date_controle.year}"
+    selection = (
+        '<section class="amazon-selection" id="selection" aria-labelledby="titre-selection">'
+        f'<h2 id="titre-selection">Fiches produits à consulter <small>{len(produits)} fiches</small></h2>'
+        '<p>Voici des liens directs vers des fiches Amazon.fr consultées le '
+        + html.escape(date_affichee)
+        + ' et alors proposées à l’achat. Les stocks, vendeurs et offres peuvent changer : '
+        'vérifie la fiche avant de commander. Cette sélection n’est ni un classement ni un test par Les Beaux Repères.</p>'
+        '<div class="amazon-product-groups">' + "".join(groupes_html) + '</div></section>'
+    )
+    return selection, len(produits)
+
+
 def generer_page() -> str:
     configuration = json.loads((ROOT / "data/enseignes.json").read_text(encoding="utf-8"))
     amazon = configuration["enseignes"]["amazon"]
@@ -151,6 +228,7 @@ def generer_page() -> str:
     if not amazon.get("affilie") or "{q}" not in modele or f"tag={TAG_ATTENDU}" not in modele:
         raise ValueError("Le modèle Amazon ne porte pas l'identifiant partenaire configuré.")
 
+    selection_html, nombre_produits = generer_selection_produits()
     liens_par_groupe: dict[tuple[str, str], list[str]] = {}
     for slug, categorie, titre, recherche in toutes_les_recherches():
         url = modele.replace("{q}", quote_plus(recherche))
@@ -185,18 +263,18 @@ def generer_page() -> str:
         "name": "300 recherches Amazon pour la maison — Les Beaux Repères",
         "url": SITE + "amazon.html",
         "inLanguage": "fr-FR",
-        "description": "Des recherches Amazon classées par tapis, plaids, rideaux et lumières. Aucun prix n'est affiché.",
+        "description": "300 recherches et des fiches directes classées par tapis, plaids, rideaux et lumières. Aucun prix n'est affiché.",
         "isPartOf": {"@type": "WebSite", "name": "Les Beaux Repères", "url": SITE},
     }, ensure_ascii=False, separators=(",", ":"))
 
     return f'''<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="300 recherches Amazon pour tapis, plaids, rideaux et lumières. Liens affiliés clairement signalés, sans prix recopiés.">
+<meta name="description" content="300 recherches et {nombre_produits} fiches Amazon pour tapis, plaids, rideaux et lumières. Liens affiliés signalés, sans prix recopiés.">
 <title>300 recherches Amazon pour la maison — Les Beaux Repères</title>
-<link href="/styles-ec1b9fee.css" rel="stylesheet"><script defer src="/app-025a10b6.js"></script>
+<link href="/styles-ec1b9fee.css" rel="stylesheet"><link href="/amazon-selection.css" rel="stylesheet"><script defer src="/app-025a10b6.js"></script>
 <link rel="canonical" href="{SITE}amazon.html"><link href="/favicon.svg" rel="icon" type="image/svg+xml">
 <meta property="og:title" content="300 recherches Amazon pour la maison — Les Beaux Repères">
-<meta property="og:description" content="Tapis, plaids, rideaux et lumières : 300 recherches Amazon classées par besoin, sans prix recopiés.">
+<meta property="og:description" content="Tapis, plaids, rideaux et lumières : recherches et fiches Amazon, sans prix recopiés.">
 <meta property="og:url" content="{SITE}amazon.html"><meta property="og:type" content="website">
 <meta property="og:site_name" content="Les Beaux Repères"><meta property="og:locale" content="fr_FR">
 <script type="application/ld+json">{schema}</script></head><body>
@@ -209,11 +287,11 @@ def generer_page() -> str:
 <nav class="mobile-nav" aria-label="Navigation mobile" id="mobile-nav" hidden><a href="/index.html#guides">Les guides</a><a href="/comparer.html">Comparer</a><a href="/amazon.html" aria-current="page">Amazon</a></nav></header>
 <main class="shell legal-main" id="main"><div class="eyebrow"><span class="eyebrow-line"></span> RECHERCHES PARTENAIRES</div>
 <h1>300 recherches Amazon pour la maison</h1>
-<p>Choisis un thème puis clique sur une recherche pour voir les résultats sur Amazon. Ce sont des recherches, pas des produits testés ni des recommandations précises. Vérifie toujours la fiche du vendeur, le prix, les dimensions et la disponibilité avant d’acheter.</p>
-<p><strong>Liens affiliés Amazon :</strong> les recherches ci-dessous portent l’identifiant partenaire du site. Si tu achètes après avoir cliqué, une commission peut être versée au site, sans changer le prix que tu paies. Les prix Amazon ne sont pas copiés ici.</p>
-<nav aria-label="Catégories de recherches"><p><a href="#tapis">Tapis (75)</a> · <a href="#plaids">Plaids (75)</a> · <a href="#rideaux">Rideaux (75)</a> · <a href="#lumieres">Lumières (75)</a></p></nav>
+<p>Choisis une fiche directe ou un thème puis ouvre les liens sur Amazon. Les fiches produits ci-dessous ont été consultées à une date indiquée ; les recherches renvoient des résultats, pas des produits testés ni des recommandations précises. Vérifie toujours le vendeur, le prix, les dimensions et la disponibilité avant d’acheter.</p>
+<p><strong>Liens affiliés Amazon :</strong> les recherches et fiches ci-dessous portent l’identifiant partenaire du site. Si tu achètes après avoir cliqué, une commission peut être versée au site, sans changer le prix que tu paies. Aucun prix Amazon n’est recopié ici.</p>
+<nav aria-label="Accès rapide Amazon"><p><a href="#selection">Fiches produits ({nombre_produits})</a> · <a href="#tapis">Tapis (75 recherches)</a> · <a href="#plaids">Plaids (75 recherches)</a> · <a href="#rideaux">Rideaux (75 recherches)</a> · <a href="#lumieres">Lumières (75 recherches)</a></p></nav>
 <div class="simple-search"><label for="amazon-filter">Filtrer les 300 recherches</label><div class="simple-search-row"><input id="amazon-filter" type="search" autocomplete="off" placeholder="Ex. beige, lavable, 160x230"></div><p id="amazon-status" role="status">300 recherches réparties en 12 rubriques. Ouvre une rubrique pour afficher ses liens.</p></div>
-<div class="article-content">{''.join(sections)}
+<div class="article-content">{selection_html}{''.join(sections)}
 <p class="shop-note"><strong>À savoir :</strong> Amazon peut modifier les prix et les stocks à tout moment. Aucun prix ni avis Amazon n’est affiché sur cette page. Pour connaître les conditions exactes de rémunération, consulte ton tableau de bord Amazon Partenaires.</p>
 <p><a class="back-link" href="/comparer.html">← Retour au comparateur</a></p></div></main>
 <footer class="site-footer"><div class="shell footer-bottom"><span class="affiliate-disclosure">En tant que Partenaire Amazon, Les Beaux Repères perçoit un bénéfice sur les achats remplissant les conditions requises.</span><span>© 2026 Les Beaux Repères</span><a href="/comparer.html">Comparer</a><a href="/mentions.html">Mentions &amp; transparence</a><a href="/index.html">Accueil</a></div></footer>
@@ -292,12 +370,23 @@ def ajouter_sitemap() -> bool:
 def main() -> None:
     page = generer_page()
     liens = re.findall(r'<a href="https://www\.amazon\.fr/s\?k=[^"]*tag=lesbeauxreper-21', page)
+    catalogue = json.loads((ROOT / "data/amazon-produits.json").read_text(encoding="utf-8"))
+    nombre_produits = len(catalogue.get("produits", []))
+    liens_produits = re.findall(
+        r'<a\b[^>]*href="https://www\.amazon\.fr/dp/[A-Z0-9]{10}\?tag=lesbeauxreper-21"[^>]*>', page
+    )
     if len(liens) != 300:
-        raise SystemExit(f"Vérification interrompue : 300 liens attendus, {len(liens)} générés.")
+        raise SystemExit(f"Vérification interrompue : 300 liens de recherche attendus, {len(liens)} générés.")
+    if len(liens_produits) != nombre_produits:
+        raise SystemExit(
+            f"Vérification interrompue : {nombre_produits} fiches directes attendues, {len(liens_produits)} générées."
+        )
+    if any('rel="sponsored nofollow noopener"' not in lien for lien in liens_produits):
+        raise SystemExit("Vérification interrompue : une fiche directe ne porte pas les attributs rel attendus.")
     (ROOT / "amazon.html").write_text(page, encoding="utf-8")
     menus = ajouter_navigation()
     sitemap_ajoute = ajouter_sitemap()
-    print(f"Page amazon.html générée avec {len(liens)} recherches affiliées.")
+    print(f"Page amazon.html générée avec {len(liens)} recherches et {len(liens_produits)} fiches affiliées.")
     print(f"Menus mis à jour : {menus} liens ; sitemap : {'ajouté' if sitemap_ajoute else 'déjà à jour'}.")
 
 
