@@ -149,7 +149,7 @@ def page(cartes, blocs_top, shops):
         '"inLanguage":"fr-FR",'
         '"description":"Comparateur de tapis, plaids, rideaux et luminaires : critères, prix relevés avec leur date et liens vers les enseignes.",'
         '"isPartOf":{"@type":"WebSite","name":"Les Beaux Repères","url":"https://tubular-nougat-709f97.netlify.app/"}}'
-        '</script></head>'
+        '</script></head><body>'
     )
 
     nav = (
