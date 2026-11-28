@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const menu=document.querySelector('.menu-toggle'),mobile=document.querySelector('#mobile-nav');
  if(menu&&mobile){menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));menu.setAttribute('aria-label',open?'Ouvrir le menu':'Fermer le menu');mobile.hidden=open});mobile.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mobile.hidden=true;menu.setAttribute('aria-expanded','false')}))}
  const search=document.querySelector('#guide-search');if(!search)return;
- const guides=[...document.querySelectorAll('.guide-card')],products=[...document.querySelectorAll('.offer-card')],status=document.querySelector('#results-status'),empty=document.querySelector('#empty-state');
+ const guides=[...document.querySelectorAll('.guide-card')],products=[...document.querySelectorAll('.offer-card[data-cat]')],status=document.querySelector('#results-status'),empty=document.querySelector('#empty-state');
  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  function update(scroll=false){const words=norm(search.value.trim()).split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/s$/,''):w);let ng=0,np=0;
  function match(card){const text=norm((card.dataset.search||'')+' '+card.textContent);return words.every(w=>text.includes(w))}
